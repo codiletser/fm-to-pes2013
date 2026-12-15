@@ -1,0 +1,14 @@
+{
+  "name": "fm-to-pes2013",
+  "version": "0.1.0",
+  "description": "FMInside player -> PES 2013 PSD userscript (fan project)",
+  "license": "MIT",
+  "author": "codiletser",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test \"test/*.test.js\"",
+    "check-dist": "node scripts/check-dist.js"
+  }
+}
+

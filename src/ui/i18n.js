@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: MIT
+// © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
+// ES: Textos de la interfaz (ES por defecto, EN opcional) y nombres de posiciones/tarjetas.
+// EN: UI strings (ES default, EN optional) and position/card names.
+
+let LANG = 'es';
+try { const l = localStorage.getItem('fm2pes_lang'); if (l === 'en' || l === 'es') LANG = l; } catch (e) {}
+function setLang(l) { LANG = l; try { localStorage.setItem('fm2pes_lang', l); } catch (e) {} }
+
+const STR = {
+  es: {
+    title: 'FM → PES 2013', tab1: 'Información del jugador', tab2: 'Habilidad', tab3: 'Habilidad', tab4: 'Posición',
+    tab5: 'Características', tab6: 'Hoja de progreso', tab7: 'Cancha',
+    country: 'País', team: 'Equipo', age: 'Edad', height: 'Altura', weight: 'Peso', foot: 'Pierna buena',
+    ovr: 'Valoración general', technique: 'Técnica', speed: 'Velocidad', physical: 'Estado físico', mentality: 'Entereza',
+    attack: 'Ataque', defence: 'Defensa', header: 'Prec. rem. de cabeza', dribbleAcc: 'Habilidad de regate',
+    spAcc: 'Precisión de pase corto', spSpd: 'Velocidad de pase corto', lpAcc: 'Precisión de pase largo', lpSpd: 'Velocidad de pase largo',
+    shot: 'Precisión en el tiro', placeKick: 'Balón parado', swerve: 'Efecto', ballCtl: 'Control del balón',
+    wfAcc: 'Prec. pie malo', wfFreq: 'Uso de pie malo', gk: 'Habilidad de portero', resp: 'Cap. de reacción',
+    explosive: 'Fuerza explosiva', dribbleSpd: 'Velocidad de regate',
+    topSpeed: 'Velocidad punta', balance: 'Equilibrio', stamina: 'Resistencia', kickPow: 'Potencia de tiro', jump: 'Salto',
+    injury: 'Res. a las lesiones', attAtt: 'Actitud ofensiva', defAtt: 'Actitud defensiva', form: 'Regularidad',
+    tenacity: 'Fort. mental', teamwork: 'Juego en equipo',
+    registered: 'Registrada', secondary: 'Secundaria', unavailable: 'No disponible', setRegistered: 'Registrar', toggleSecondary: 'Secundaria',
+    cardsSuggested: 'Tarjetas sugeridas', cardsNone: 'Sin tarjetas sugeridas.', cardsDropped: 'Descartadas por tope',
+    originStyle: 'Estilo del editor', originMove: 'Tendencia FM', originStats: 'Regla por habilidades',
+    droppedWhy: 'Descartada: tope de tarjetas por OVA/posición', capInfo: 'Tope: %s tarjetas (máx. %s P)',
+    progressNote: 'Solo la valoración actual (sin proyección).',
+    copyPsd: 'Copiar PSD', copied: '¡Copiado!', copyFail: 'No se pudo copiar: selecciona el texto y pulsa Ctrl+C.', resetPsd: 'Restaurar',
+    psdTitle: 'PSD (editable antes de copiar)', notes: 'Notas del cálculo', level: 'Ajuste de nivel',
+    levelInfo: 'CA FM %s ≈ PES OVA %s (±%s; el piso del PES es 54)', levelBias: 'Sesgo OVA', noCA: 'No se lee el CA: sin ajuste de nivel.',
+    warnLogin: 'No veo los atributos ocultos: inicia sesión en FMInside. Sin ellos faltan tendencias, lesiones y algunos datos.',
+    n_gk: 'Atributo de campo %s de portero: se asume %s (FMInside no lo muestra).', n_dyn: 'Atributo %s sin dato: se estima.',
+    n_height: 'Altura desconocida: se asume %s cm.', n_weight: 'Peso estimado: %s kg (FMInside no lo da).',
+    minimize: 'Minimizar', lang: 'EN', autoFrom: 'Registrada automática (principal FM: %s)', pitchHint: 'Registrada resaltada; secundarias atenuadas.',
+    ovaHere: 'OVA en esa posición', starNote: '★ = valoración ajustada al CA',
+    vSkills: 'Habilidades', vPitch: 'Cancha', vProgress: 'Progreso', auto: 'Auto', mode: 'Modo', factor: 'Factor',
+    m_split: 'split (físicas fijas)', m_scale: 'scale (todas)', m_uniform: 'uniform (±puntos)', resetAdj: 'Restablecer ajustes',
+    posHint: 'Clic: registrada · Mayús+clic: secundaria', dragHint: 'Arrastra una barra para ajustar (±15) · doble clic: restablecer',
+    others: 'Otros', psdToggle: 'PSD', foot2: 'Pie',
+  },
+  en: {
+    title: 'FM → PES 2013', tab1: 'Player information', tab2: 'Skills', tab3: 'Skills', tab4: 'Position',
+    tab5: 'Features', tab6: 'Progress sheet', tab7: 'Pitch',
+    country: 'Country', team: 'Team', age: 'Age', height: 'Height', weight: 'Weight', foot: 'Strong foot',
+    ovr: 'Overall rating', technique: 'Technique', speed: 'Speed', physical: 'Physical', mentality: 'Mentality',
+    attack: 'Attack', defence: 'Defence', header: 'Header accuracy', dribbleAcc: 'Dribble accuracy',
+    spAcc: 'Short pass accuracy', spSpd: 'Short pass speed', lpAcc: 'Long pass accuracy', lpSpd: 'Long pass speed',
+    shot: 'Shot accuracy', placeKick: 'Place kicking', swerve: 'Swerve', ballCtl: 'Ball control',
+    wfAcc: 'Weak foot accuracy', wfFreq: 'Weak foot frequency', gk: 'Goalkeeping skills', resp: 'Response',
+    explosive: 'Explosive power', dribbleSpd: 'Dribble speed',
+    topSpeed: 'Top speed', balance: 'Body balance', stamina: 'Stamina', kickPow: 'Kicking power', jump: 'Jump',
+    injury: 'Injury tolerance', attAtt: 'Attack awareness', defAtt: 'Defence awareness', form: 'Form',
+    tenacity: 'Tenacity', teamwork: 'Teamwork',
+    registered: 'Registered', secondary: 'Secondary', unavailable: 'Unavailable', setRegistered: 'Register', toggleSecondary: 'Secondary',
+    cardsSuggested: 'Suggested cards', cardsNone: 'No suggested cards.', cardsDropped: 'Dropped by cap',
+    originStyle: 'Editor style', originMove: 'FM tendency', originStats: 'Ability rule',
+    droppedWhy: 'Dropped: card cap by OVA/position', capInfo: 'Cap: %s cards (max %s P)',
+    progressNote: 'Current rating only (no projection).',
+    copyPsd: 'Copy PSD', copied: 'Copied!', copyFail: 'Could not copy: select the text and press Ctrl+C.', resetPsd: 'Reset',
+    psdTitle: 'PSD (editable before copying)', notes: 'Calculation notes', level: 'Level adjustment',
+    levelInfo: 'FM CA %s ≈ PES OVA %s (±%s; the PES floor is 54)', levelBias: 'OVA bias', noCA: 'CA not found: no level adjustment.',
+    warnLogin: 'Hidden attributes not visible: sign in to FMInside. Without them tendencies, injuries and some data are missing.',
+    n_gk: 'Goalkeeper outfield attribute %s: assumed %s (FMInside does not show it).', n_dyn: 'Attribute %s missing: estimated.',
+    n_height: 'Unknown height: assuming %s cm.', n_weight: 'Estimated weight: %s kg (FMInside does not give it).',
+    minimize: 'Minimize', lang: 'ES', autoFrom: 'Automatic registered (FM main: %s)', pitchHint: 'Registered highlighted; secondaries dimmed.',
+    ovaHere: 'OVA at that position', starNote: '★ = rating adjusted to CA',
+    vSkills: 'Skills', vPitch: 'Pitch', vProgress: 'Progress', auto: 'Auto', mode: 'Mode', factor: 'Factor',
+    m_split: 'split (physicals fixed)', m_scale: 'scale (all)', m_uniform: 'uniform (±points)', resetAdj: 'Reset adjustments',
+    posHint: 'Click: registered · Shift+click: secondary', dragHint: 'Drag a bar to adjust (±15) · double-click: reset',
+    others: 'Other', psdToggle: 'PSD', foot2: 'Foot',
+  },
+};
+// %s posicional / positional %s
+function t(k, ...a) { let s = (STR[LANG] && STR[LANG][k] != null) ? STR[LANG][k] : (STR.en[k] != null ? STR.en[k] : k); a.forEach(v => { s = s.replace('%s', v); }); return s; }
+
+// Nombres de posición: los de ES están tomados de la captura 5/9 y 1/9 de PES 2013.
+// Position names: the ES ones are taken from PES 2013 screenshots 5/9 and 1/9.
+const POS_NAME_ES = { CF: 'Delantero centro', SS: 'Segundo punta', LWF: 'Extremo izquierdo', RWF: 'Extremo derecho', AMF: 'Mediapunta', LMF: 'Interior izquierdo', RMF: 'Interior derecho', CMF: 'Mediocentro', DMF: 'Mediocentro defensivo', LB: 'Lateral izquierdo', RB: 'Lateral derecho', CB: 'Central', SWP: 'Líbero', GK: 'Portero' };
+const POS_NAME_EN = { CF: 'Centre forward', SS: 'Second striker', LWF: 'Left wing forward', RWF: 'Right wing forward', AMF: 'Attacking midfielder', LMF: 'Left midfielder', RMF: 'Right midfielder', CMF: 'Centre midfielder', DMF: 'Defensive midfielder', LB: 'Left back', RB: 'Right back', CB: 'Centre back', SWP: 'Sweeper', GK: 'Goalkeeper' };
+const POS_CODE_ES = { CF: 'DC', SS: 'SP', LWF: 'EI', RWF: 'ED', AMF: 'MP', LMF: 'II', RMF: 'ID', CMF: 'MC', DMF: 'MCD', LB: 'LI', RB: 'LD', CB: 'DC', SWP: 'LIB', GK: 'PT' };
+const posCode = p => LANG === 'es' ? POS_CODE_ES[p] : p;
+const posName = p => (LANG === 'es' ? POS_NAME_ES : POS_NAME_EN)[p];
+// Orden de la captura 5/9 / Order of screenshot 5/9
+const POS_ORDER = ['CF', 'SS', 'LWF', 'RWF', 'AMF', 'LMF', 'RMF', 'CMF', 'DMF', 'LB', 'RB', 'CB', 'SWP', 'GK'];
+
+// Nombres de tarjeta en ES: SOLO los verificados en la captura 6/9. El resto cae al nombre del editor (EN).
+// Card names in ES: ONLY those verified in screenshot 6/9. The rest fall back to the editor (EN) name.
+const CARD_NAME_ES = { P03: 'Mago del balón', S14: 'Hab. toque preciso' };
+function cardLabel(full) { const code = full.slice(0, 3); return { code, name: (LANG === 'es' && CARD_NAME_ES[code]) || full.slice(4) }; }

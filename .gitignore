@@ -1,0 +1,15 @@
+# Secretos / Secrets
+.env
+.env.*
+!.env.example
+# Claude Code (no se sube / not committed)
+CLAUDE.md
+.claude/
+# Node / SO / editor
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

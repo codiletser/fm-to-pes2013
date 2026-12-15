@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <!-- Own design / Diseño propio: position tag + arrow. No Konami / SI / FMInside marks. -->
+  <rect width="64" height="64" rx="10" fill="#14181f"/>
+  <rect x="6" y="14" width="52" height="24" rx="3" fill="#2a2f3a"/>
+  <rect x="6" y="14" width="7" height="24" fill="#91ce00"/>
+  <text x="35" y="31" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-size="14" fill="#fff">FM→PES</text>
+  <path d="M10 50h40m-8-7 8 7-8 7" fill="none" stroke="#1ac4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
