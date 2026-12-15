@@ -38,7 +38,7 @@ function analyze(raw, opts = {}) {
   if (p.inj != null) r.inj = p.inj;
   if (opts.cards) r.cards = opts.cards.slice();
   const warnings = [];
-  if (!raw.loggedIn) warnings.push('notLoggedIn');   // faltan atributos ocultos / hidden attributes missing
+  if (raw.injuryProneness==null) warnings.push('noInjury');   // faltan atributos ocultos / hidden attributes missing
   if (!hasCA) warnings.push('noCA');
   return { raw, r, psd: toPSD(raw, r), grades: computeGrades(r.o), target, auto, g, mode, useAuto, warnings };
 }

@@ -70,7 +70,7 @@ function createPanel(raw0) {
         <span class="sp"></span>
         <button class="ib" data-act="recapture" title="${esc(t('recaptureTip'))}">↻ ${t('recapture')}</button>
         <button class="ib" data-act="lang">${t('lang')}</button><button class="ib" data-act="min">${st.min ? '▢' : '–'}</button></div>
-      ${A.warnings.includes('notLoggedIn') ? `<div class="warn" style="margin-top:6px">${t('warnLogin')}</div>` : ''}
+      ${A.warnings.includes('noInjury') && !st.hideWarn ? `<div class="warn" style="margin-top:6px"><span>${t('warnInjury')}</span><button class="x" data-act="hidewarn" title="×">×</button></div>` : ''}
       <div class="main">
         <div>${miniPitch(r)}<div class="hint" style="margin-top:4px">${esc(t('posHint'))}${A.auto && A.auto.from ? '<br>' + esc(t('autoFrom', A.auto.from)) : ''}</div></div>
         <div class="rt">
@@ -147,6 +147,7 @@ function createPanel(raw0) {
     else if (act === 'card') { const c = el.dataset.card, cur = A.r.cards.slice(), i = cur.indexOf(c); if (i >= 0) cur.splice(i, 1); else if (cur.length >= MAX_CARDS) { st.msg = t('maxCards', MAX_CARDS); render(); return; } else cur.push(c); st.msg = ''; cur.sort(); st.cards = cur; recompute(); }
     else if (act === 'cardsreset') { st.cards = null; recompute(); }
     else if (act === 'resetadj') { const keep = st.min; st = fresh(); st.min = keep; recompute(); }
+    else if (act === 'hidewarn') { st.hideWarn = true; }
     else if (act === 'reset') { st.psd = null; st.msg = ''; }
     else if (act === 'copy') {
       const ta = sh.querySelector('textarea'); const text = (ta ? ta.value : A.psd).replace(/\r?\n/g, '\r\n');

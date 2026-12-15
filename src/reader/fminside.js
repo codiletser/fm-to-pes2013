@@ -32,6 +32,8 @@ function readPage(doc){
   let posVals={}; try{ const js=JSON.parse(q('script[data-player-profile-data]').textContent); for(const [c,o] of Object.entries(js.positions||{})) posVals[c]=o.value; }catch(e){}
   const moves=[...doc.querySelectorAll('.player-preferred-moves .player-preferred-move-label')].map(txt);
   let injuryProneness=null; const inj=q('#injury-proneness td.stat'); if(inj){ const n=parseInt(txt(inj)); if(!isNaN(n)) injuryProneness=n; }
+  // ES Alternativa si el selector original no existe: busca un elemento 'injury' con un número. EN Fallback if the original selector is missing: look for an 'injury' element holding a number.
+  if(injuryProneness==null){ for(const el of doc.querySelectorAll('[id*="injur" i],[class*="injur" i],[data-profile-stat*="injur" i]')){ const m=(el.getAttribute('data-profile-value')||el.textContent||'').match(/(\d+)\s*$/); const n=m?parseInt(m[1]):NaN; if(!isNaN(n)&&n>=1&&n<=20){ injuryProneness=n; break; } } }
   const cards=[...doc.querySelectorAll('.player-hero-ratings .card')].map(e=>parseInt(txt(e)));
   return {id,club,roles,name,nationality,age,heightCm,foot,weakStars,attrs,posVals,moves,injuryProneness,ca:isNaN(cards[0])?null:cards[0],pa:isNaN(cards[1])?null:cards[1],loggedIn:injuryProneness!=null||!!q('.player-hidden-attributes #consistency')};
 }

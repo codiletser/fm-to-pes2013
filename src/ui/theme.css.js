@@ -75,13 +75,13 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .warnc{color:#ff9f2e}
 .chip.na{opacity:.28}.chip.na.on{opacity:.9;border-style:dashed}.chip.on.na .cd{background:#ff9f2e}
 .sub{font-weight:400;font-size:10px;opacity:.6;margin:5px 0 2px}
-.tip{position:fixed;z-index:2147483647;max-width:310px;background:#07090d;border:1px solid #4a5568;border-radius:4px;padding:6px 8px;font-weight:400;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6);user-select:none}
+.tip{color:${THEME.white};font-family:"Arial Narrow","Roboto Condensed","Segoe UI",system-ui,sans-serif;position:fixed;z-index:2147483647;max-width:310px;background:#07090d;border:1px solid #4a5568;border-radius:4px;padding:6px 8px;font-weight:400;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6);user-select:none}
 .tip b{display:block;font-weight:700;margin-bottom:2px}.tip i{display:block;font-style:normal;opacity:.65;font-size:11px;margin-top:3px}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 0 2px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px;font-weight:400;font-size:11px}
 .ctl label{display:inline-flex;align-items:center;gap:4px}
 .ctl input[type=range]{width:90px}.ctl .sp{flex:1}
 select,input[type=number]{background:#0a0c10;border:1px solid #444;border-radius:3px;padding:1px 3px}
-.warn{background:#5a2a12;border:1px solid #ff9f2e;border-radius:3px;padding:3px 6px;font-weight:400;font-size:11px;margin-bottom:6px}
+.warn .x{margin-left:auto;background:none;border:0;color:inherit;cursor:pointer;font-size:13px;padding:0 2px;opacity:.8}.warn{display:flex;gap:8px;align-items:flex-start;background:#5a2a12;border:1px solid #ff9f2e;border-radius:3px;padding:3px 6px;font-weight:400;font-size:11px;margin-bottom:6px}
 .copybar{display:flex;align-items:center;gap:10px;margin-bottom:6px}.copybar .hint{margin-left:auto}.btn.big{padding:4px 14px;flex:0 0 auto}.btn{background:linear-gradient(#2d7de6,#1f5db8);border:0;border-radius:3px;padding:4px 12px;font-weight:700}.btn:hover{filter:brightness(1.15)}
 details{margin-top:6px;font-weight:400}details summary{cursor:pointer;font-weight:600}
 textarea{width:100%;height:84px;margin-top:4px;background:#0a0c10;color:#cfe8ff;border:1px solid #333;border-radius:3px;font:11px/1.3 ui-monospace,Consolas,monospace;padding:5px;resize:vertical;user-select:text}

@@ -2528,7 +2528,7 @@ function analyze(raw, opts = {}) {
   if (p.inj != null) r.inj = p.inj;
   if (opts.cards) r.cards = opts.cards.slice();
   const warnings = [];
-  if (!raw.loggedIn) warnings.push('notLoggedIn');   // faltan atributos ocultos / hidden attributes missing
+  if (raw.injuryProneness==null) warnings.push('noInjury');   // faltan atributos ocultos / hidden attributes missing
   if (!hasCA) warnings.push('noCA');
   return { raw, r, psd: toPSD(raw, r), grades: computeGrades(r.o), target, auto, g, mode, useAuto, warnings };
 }
@@ -2597,6 +2597,8 @@ function readPage(doc){
   let posVals={}; try{ const js=JSON.parse(q('script[data-player-profile-data]').textContent); for(const [c,o] of Object.entries(js.positions||{})) posVals[c]=o.value; }catch(e){}
   const moves=[...doc.querySelectorAll('.player-preferred-moves .player-preferred-move-label')].map(txt);
   let injuryProneness=null; const inj=q('#injury-proneness td.stat'); if(inj){ const n=parseInt(txt(inj)); if(!isNaN(n)) injuryProneness=n; }
+  // ES Alternativa si el selector original no existe: busca un elemento 'injury' con un número. EN Fallback if the original selector is missing: look for an 'injury' element holding a number.
+  if(injuryProneness==null){ for(const el of doc.querySelectorAll('[id*="injur" i],[class*="injur" i],[data-profile-stat*="injur" i]')){ const m=(el.getAttribute('data-profile-value')||el.textContent||'').match(/(\d+)\s*$/); const n=m?parseInt(m[1]):NaN; if(!isNaN(n)&&n>=1&&n<=20){ injuryProneness=n; break; } } }
   const cards=[...doc.querySelectorAll('.player-hero-ratings .card')].map(e=>parseInt(txt(e)));
   return {id,club,roles,name,nationality,age,heightCm,foot,weakStars,attrs,posVals,moves,injuryProneness,ca:isNaN(cards[0])?null:cards[0],pa:isNaN(cards[1])?null:cards[1],loggedIn:injuryProneness!=null||!!q('.player-hidden-attributes #consistency')};
 }
@@ -2633,7 +2635,7 @@ const STR = {
     copyPsd: 'Copiar PSD para PES 2013', copyFor: 'Pégalo en PES 2013 Editor (Wild)', copyTip: 'Copia el texto PSD para pegarlo en PES 2013 Editor', copied: '¡Copiado!', copyFail: 'No se pudo copiar: selecciona el texto y pulsa Ctrl+C.', resetPsd: 'Restaurar',
     psdTitle: 'PSD (editable antes de copiar)', notes: 'Notas del cálculo', level: 'Ajuste de nivel',
     levelInfo: 'CA FM %s ≈ PES OVA %s (±%s; el piso del PES es 54)', levelBias: 'Sesgo OVA', noCA: 'No se lee el CA: sin ajuste de nivel.',
-    warnLogin: 'No veo los atributos ocultos: inicia sesión en FMInside. Sin ellos faltan tendencias, lesiones y algunos datos.',
+    warnInjury: 'No encontré la propensión a lesiones en la página: Resistencia a lesiones queda en B (cámbiala arriba si quieres).',
     n_gk: 'Atributo de campo %s de portero: se asume %s (FMInside no lo muestra).', n_dyn: 'Atributo %s sin dato: se estima.',
     n_height: 'Altura desconocida: se asume %s cm.', n_weight: 'Peso estimado: %s kg (FMInside no lo da).',
     minimize: 'Minimizar', lang: 'EN', autoFrom: 'Registrada automática (principal FM: %s)', pitchHint: 'Registrada resaltada; secundarias atenuadas.',
@@ -2666,7 +2668,7 @@ const STR = {
     copyPsd: 'Copy PSD for PES 2013', copyFor: 'Paste it into PES 2013 Editor (Wild)', copyTip: 'Copies the PSD text to paste into PES 2013 Editor', copied: 'Copied!', copyFail: 'Could not copy: select the text and press Ctrl+C.', resetPsd: 'Reset',
     psdTitle: 'PSD (editable before copying)', notes: 'Calculation notes', level: 'Level adjustment',
     levelInfo: 'FM CA %s ≈ PES OVA %s (±%s; the PES floor is 54)', levelBias: 'OVA bias', noCA: 'CA not found: no level adjustment.',
-    warnLogin: 'Hidden attributes not visible: sign in to FMInside. Without them tendencies, injuries and some data are missing.',
+    warnInjury: 'Injury proneness not found on the page: Injury Tolerance defaults to B (change it above if you want).',
     n_gk: 'Goalkeeper outfield attribute %s: assumed %s (FMInside does not show it).', n_dyn: 'Attribute %s missing: estimated.',
     n_height: 'Unknown height: assuming %s cm.', n_weight: 'Estimated weight: %s kg (FMInside does not give it).',
     minimize: 'Minimize', lang: 'ES', autoFrom: 'Automatic registered (FM main: %s)', pitchHint: 'Registered highlighted; secondaries dimmed.',
@@ -2775,13 +2777,13 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .warnc{color:#ff9f2e}
 .chip.na{opacity:.28}.chip.na.on{opacity:.9;border-style:dashed}.chip.on.na .cd{background:#ff9f2e}
 .sub{font-weight:400;font-size:10px;opacity:.6;margin:5px 0 2px}
-.tip{position:fixed;z-index:2147483647;max-width:310px;background:#07090d;border:1px solid #4a5568;border-radius:4px;padding:6px 8px;font-weight:400;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6);user-select:none}
+.tip{color:${THEME.white};font-family:"Arial Narrow","Roboto Condensed","Segoe UI",system-ui,sans-serif;position:fixed;z-index:2147483647;max-width:310px;background:#07090d;border:1px solid #4a5568;border-radius:4px;padding:6px 8px;font-weight:400;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6);user-select:none}
 .tip b{display:block;font-weight:700;margin-bottom:2px}.tip i{display:block;font-style:normal;opacity:.65;font-size:11px;margin-top:3px}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 0 2px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px;font-weight:400;font-size:11px}
 .ctl label{display:inline-flex;align-items:center;gap:4px}
 .ctl input[type=range]{width:90px}.ctl .sp{flex:1}
 select,input[type=number]{background:#0a0c10;border:1px solid #444;border-radius:3px;padding:1px 3px}
-.warn{background:#5a2a12;border:1px solid #ff9f2e;border-radius:3px;padding:3px 6px;font-weight:400;font-size:11px;margin-bottom:6px}
+.warn .x{margin-left:auto;background:none;border:0;color:inherit;cursor:pointer;font-size:13px;padding:0 2px;opacity:.8}.warn{display:flex;gap:8px;align-items:flex-start;background:#5a2a12;border:1px solid #ff9f2e;border-radius:3px;padding:3px 6px;font-weight:400;font-size:11px;margin-bottom:6px}
 .copybar{display:flex;align-items:center;gap:10px;margin-bottom:6px}.copybar .hint{margin-left:auto}.btn.big{padding:4px 14px;flex:0 0 auto}.btn{background:linear-gradient(#2d7de6,#1f5db8);border:0;border-radius:3px;padding:4px 12px;font-weight:700}.btn:hover{filter:brightness(1.15)}
 details{margin-top:6px;font-weight:400}details summary{cursor:pointer;font-weight:600}
 textarea{width:100%;height:84px;margin-top:4px;background:#0a0c10;color:#cfe8ff;border:1px solid #333;border-radius:3px;font:11px/1.3 ui-monospace,Consolas,monospace;padding:5px;resize:vertical;user-select:text}
@@ -2909,7 +2911,7 @@ function createPanel(raw0) {
         <span class="sp"></span>
         <button class="ib" data-act="recapture" title="${esc(t('recaptureTip'))}">↻ ${t('recapture')}</button>
         <button class="ib" data-act="lang">${t('lang')}</button><button class="ib" data-act="min">${st.min ? '▢' : '–'}</button></div>
-      ${A.warnings.includes('notLoggedIn') ? `<div class="warn" style="margin-top:6px">${t('warnLogin')}</div>` : ''}
+      ${A.warnings.includes('noInjury') && !st.hideWarn ? `<div class="warn" style="margin-top:6px"><span>${t('warnInjury')}</span><button class="x" data-act="hidewarn" title="×">×</button></div>` : ''}
       <div class="main">
         <div>${miniPitch(r)}<div class="hint" style="margin-top:4px">${esc(t('posHint'))}${A.auto && A.auto.from ? '<br>' + esc(t('autoFrom', A.auto.from)) : ''}</div></div>
         <div class="rt">
@@ -2986,6 +2988,7 @@ function createPanel(raw0) {
     else if (act === 'card') { const c = el.dataset.card, cur = A.r.cards.slice(), i = cur.indexOf(c); if (i >= 0) cur.splice(i, 1); else if (cur.length >= MAX_CARDS) { st.msg = t('maxCards', MAX_CARDS); render(); return; } else cur.push(c); st.msg = ''; cur.sort(); st.cards = cur; recompute(); }
     else if (act === 'cardsreset') { st.cards = null; recompute(); }
     else if (act === 'resetadj') { const keep = st.min; st = fresh(); st.min = keep; recompute(); }
+    else if (act === 'hidewarn') { st.hideWarn = true; }
     else if (act === 'reset') { st.psd = null; st.msg = ''; }
     else if (act === 'copy') {
       const ta = sh.querySelector('textarea'); const text = (ta ? ta.value : A.psd).replace(/\r?\n/g, '\r\n');
