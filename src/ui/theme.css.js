@@ -21,7 +21,7 @@ const CSS = `
 .wrap{position:fixed;right:12px;bottom:12px;z-index:2147483647;width:780px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);display:flex;flex-direction:column;
   background:rgba(14,16,22,.95);color:${THEME.white};border:1px solid rgba(255,255,255,.14);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.6);
   font:600 12px/1.2 "Arial Narrow","Roboto Condensed","Segoe UI",system-ui,sans-serif;letter-spacing:.2px;user-select:none}
-.wrap.min{width:auto}.wrap.min .body{display:none}
+.wrap.min{width:360px}.wrap.min .body,.wrap.min .copybar .hint{display:none}.copybar .sum{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.wrap.min .copybar .sum{display:block}.copybar .ib{flex:0 0 auto}
 .body{overflow:auto;padding:8px 10px 6px}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .ib{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:1px 7px}
@@ -82,7 +82,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .ctl input[type=range]{width:90px}.ctl .sp{flex:1}
 select,input[type=number]{background:#0a0c10;border:1px solid #444;border-radius:3px;padding:1px 3px}
 .warn .x{margin-left:auto;background:none;border:0;color:inherit;cursor:pointer;font-size:13px;padding:0 2px;opacity:.8}.warn{display:flex;gap:8px;align-items:flex-start;background:#5a2a12;border:1px solid #ff9f2e;border-radius:3px;padding:3px 6px;font-weight:400;font-size:11px;margin-bottom:6px}
-.copybar{display:flex;align-items:center;gap:10px;margin-bottom:6px}.copybar .hint{margin-left:auto}.btn.big{padding:4px 14px;flex:0 0 auto}.btn{background:linear-gradient(#2d7de6,#1f5db8);border:0;border-radius:3px;padding:4px 12px;font-weight:700}.btn:hover{filter:brightness(1.15)}
+.copybar{display:flex;align-items:center;gap:10px;padding:8px 10px 0}.wrap.min .copybar{padding-bottom:8px}.copybar .hint{margin-left:auto}.btn.big{padding:4px 14px;flex:0 0 auto}.btn{background:linear-gradient(#2d7de6,#1f5db8);border:0;border-radius:3px;padding:4px 12px;font-weight:700}.btn:hover{filter:brightness(1.15)}
 details{margin-top:6px;font-weight:400}details summary{cursor:pointer;font-weight:600}
 textarea{width:100%;height:84px;margin-top:4px;background:#0a0c10;color:#cfe8ff;border:1px solid #333;border-radius:3px;font:11px/1.3 ui-monospace,Consolas,monospace;padding:5px;resize:vertical;user-select:text}
 .psdln{display:flex;gap:6px;align-items:center;margin-top:4px}.msg{font-size:11px;opacity:.85}

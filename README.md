@@ -6,6 +6,9 @@
 
 **[English](#english) · [Español](#español)**
 
+<p align="center"><img src="docs/img/preview.png" alt="Panel on an FMInside player page · Panel sobre una ficha de FMInside" width="900"></p>
+<p align="center"><sub>The panel on a real FMInside player page · El panel sobre una ficha real de FMInside</sub></p>
+
 ---
 
 ## English

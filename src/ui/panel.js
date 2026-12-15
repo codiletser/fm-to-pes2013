@@ -57,8 +57,8 @@ function createPanel(raw0) {
     const fits = c => cardFits(c.slice(0, 3), r.pos), chip = c => cardChip(c, { on: sel.has(c), sug: sug.has(c), na: !fits(c) });
     const allCards = [...CARD_P_LIST, ...CARD_S_LIST], okCards = allCards.filter(fits), otherCards = allCards.filter(c => !fits(c));
     const over = r.cards.length > capN || nP > capP;
-    sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}"><div class="body">
-      <div class="copybar"><button class="btn big" data-act="copy" title="${esc(t('copyTip'))}">${t('copyPsd')}</button><span class="msg">${esc(st.msg)}</span><span class="hint">${esc(t('copyFor'))}</span></div>
+    sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}"><div class="copybar"><button class="btn big" data-act="copy" title="${esc(t('copyTip'))}">${t('copyPsd')}</button><span class="msg">${esc(st.msg)}</span><span class="hint">${esc(t('copyFor'))}</span><button class="ib" data-act="min" title="${esc(t(st.min ? 'expand' : 'collapse'))}">${st.min ? '▴' : '▾'}</button><span class="sum"><b style="color:${valColor(ova)}">${ova}</b> ${esc(posCode(r.pos))} · ${esc(eff.name)}</span></div>
+    <div class="body">
       <div class="idrow">
         <label>${t('nameL')}<input data-id="name" value="${esc(eff.name)}" size="18"></label>
         <label>${t('shirtL')}<input data-id="shirtName" value="${esc(shirt)}" size="10" maxlength="15"></label>
@@ -69,7 +69,7 @@ function createPanel(raw0) {
         <label>${t('foot')}<select data-id="foot"><option value="Right"${eff.foot !== 'Left' ? ' selected' : ''}>${LANG === 'es' ? 'D' : 'R'}</option><option value="Left"${eff.foot === 'Left' ? ' selected' : ''}>${LANG === 'es' ? 'I' : 'L'}</option></select></label>
         <span class="sp"></span>
         <button class="ib" data-act="recapture" title="${esc(t('recaptureTip'))}">↻ ${t('recapture')}</button>
-        <button class="ib" data-act="lang">${t('lang')}</button><button class="ib" data-act="min">${st.min ? '▢' : '–'}</button></div>
+        <button class="ib" data-act="lang">${t('lang')}</button></div>
       ${A.warnings.includes('noInjury') && !st.hideWarn ? `<div class="warn" style="margin-top:6px"><span>${t('warnInjury')}</span><button class="x" data-act="hidewarn" title="×">×</button></div>` : ''}
       <div class="main">
         <div>${miniPitch(r)}<div class="hint" style="margin-top:4px">${esc(t('posHint'))}${A.auto && A.auto.from ? '<br>' + esc(t('autoFrom', A.auto.from)) : ''}</div></div>
