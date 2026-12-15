@@ -58,6 +58,7 @@ function createPanel(raw0) {
     const allCards = [...CARD_P_LIST, ...CARD_S_LIST], okCards = allCards.filter(fits), otherCards = allCards.filter(c => !fits(c));
     const over = r.cards.length > capN || nP > capP;
     sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}"><div class="body">
+      <div class="copybar"><button class="btn big" data-act="copy" title="${esc(t('copyTip'))}">${t('copyPsd')}</button><span class="msg">${esc(st.msg)}</span><span class="hint">${esc(t('copyFor'))}</span></div>
       <div class="idrow">
         <label>${t('nameL')}<input data-id="name" value="${esc(eff.name)}" size="18"></label>
         <label>${t('shirtL')}<input data-id="shirtName" value="${esc(shirt)}" size="10" maxlength="15"></label>
@@ -86,7 +87,7 @@ function createPanel(raw0) {
         ${!st.auto || A.target == null ? `<label>${t('factor')}<input type="range" min="${lo}" max="${hi}" data-act="g" value="${st.g}"><b>${st.g}</b></label>` : ''}
         <label>${t('mode')}<select data-act="mode">${['split', 'scale', 'uniform'].map(x => `<option value="${x}"${x === st.mode ? ' selected' : ''}>${esc(t('m_' + x))}</option>`).join('')}</select></label>
         <span class="sp"></span>${nEdits() ? `<button class="ib" data-act="resetadj">${t('resetAdj')} (${nEdits()})</button>` : ''}
-        <button class="btn" data-act="copy">${t('copyPsd')}</button><span class="msg">${esc(st.msg)}</span></div>
+</div>
       <details${st.psdOpen ? ' open' : ''} data-act="psdtoggle"><summary>${t('psdTitle')}</summary>
         <textarea spellcheck="false" data-act="psd" aria-label="PSD">${esc(st.psd != null ? st.psd : A.psd.replace(/\r\n/g, '\n'))}</textarea>
         <div class="psdln"><button class="ib" data-act="reset">${t('resetPsd')}</button></div>${notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</details>

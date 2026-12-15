@@ -2630,7 +2630,7 @@ const STR = {
     originStyle: 'Estilo del editor', originMove: 'Tendencia FM', originStats: 'Regla por habilidades',
     droppedWhy: 'Descartada: tope de tarjetas por OVA/posición', capInfo: 'Tope: %s tarjetas (máx. %s P)',
     progressNote: 'Solo la valoración actual (sin proyección).',
-    copyPsd: 'Copiar PSD', copied: '¡Copiado!', copyFail: 'No se pudo copiar: selecciona el texto y pulsa Ctrl+C.', resetPsd: 'Restaurar',
+    copyPsd: '📋 Copiar PSD para PES 2013', copyFor: 'Pégalo en PES 2013 Editor (Wild)', copyTip: 'Copia el texto PSD para pegarlo en PES 2013 Editor', copied: '¡Copiado!', copyFail: 'No se pudo copiar: selecciona el texto y pulsa Ctrl+C.', resetPsd: 'Restaurar',
     psdTitle: 'PSD (editable antes de copiar)', notes: 'Notas del cálculo', level: 'Ajuste de nivel',
     levelInfo: 'CA FM %s ≈ PES OVA %s (±%s; el piso del PES es 54)', levelBias: 'Sesgo OVA', noCA: 'No se lee el CA: sin ajuste de nivel.',
     warnLogin: 'No veo los atributos ocultos: inicia sesión en FMInside. Sin ellos faltan tendencias, lesiones y algunos datos.',
@@ -2663,7 +2663,7 @@ const STR = {
     originStyle: 'Editor style', originMove: 'FM tendency', originStats: 'Ability rule',
     droppedWhy: 'Dropped: card cap by OVA/position', capInfo: 'Cap: %s cards (max %s P)',
     progressNote: 'Current rating only (no projection).',
-    copyPsd: 'Copy PSD', copied: 'Copied!', copyFail: 'Could not copy: select the text and press Ctrl+C.', resetPsd: 'Reset',
+    copyPsd: '📋 Copy PSD for PES 2013', copyFor: 'Paste it into PES 2013 Editor (Wild)', copyTip: 'Copies the PSD text to paste into PES 2013 Editor', copied: 'Copied!', copyFail: 'Could not copy: select the text and press Ctrl+C.', resetPsd: 'Reset',
     psdTitle: 'PSD (editable before copying)', notes: 'Calculation notes', level: 'Level adjustment',
     levelInfo: 'FM CA %s ≈ PES OVA %s (±%s; the PES floor is 54)', levelBias: 'OVA bias', noCA: 'CA not found: no level adjustment.',
     warnLogin: 'Hidden attributes not visible: sign in to FMInside. Without them tendencies, injuries and some data are missing.',
@@ -2782,7 +2782,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .ctl input[type=range]{width:90px}.ctl .sp{flex:1}
 select,input[type=number]{background:#0a0c10;border:1px solid #444;border-radius:3px;padding:1px 3px}
 .warn{background:#5a2a12;border:1px solid #ff9f2e;border-radius:3px;padding:3px 6px;font-weight:400;font-size:11px;margin-bottom:6px}
-.btn{background:linear-gradient(#2d7de6,#1f5db8);border:0;border-radius:3px;padding:4px 12px;font-weight:700}.btn:hover{filter:brightness(1.15)}
+.copybar{display:flex;align-items:center;gap:10px;margin-bottom:6px}.copybar .hint{margin-left:auto}.btn.big{font-size:15px;padding:9px 18px;border-radius:4px;flex:0 0 auto}.btn{background:linear-gradient(#2d7de6,#1f5db8);border:0;border-radius:3px;padding:4px 12px;font-weight:700}.btn:hover{filter:brightness(1.15)}
 details{margin-top:6px;font-weight:400}details summary{cursor:pointer;font-weight:600}
 textarea{width:100%;height:84px;margin-top:4px;background:#0a0c10;color:#cfe8ff;border:1px solid #333;border-radius:3px;font:11px/1.3 ui-monospace,Consolas,monospace;padding:5px;resize:vertical;user-select:text}
 .psdln{display:flex;gap:6px;align-items:center;margin-top:4px}.msg{font-size:11px;opacity:.85}
@@ -2897,6 +2897,7 @@ function createPanel(raw0) {
     const allCards = [...CARD_P_LIST, ...CARD_S_LIST], okCards = allCards.filter(fits), otherCards = allCards.filter(c => !fits(c));
     const over = r.cards.length > capN || nP > capP;
     sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}"><div class="body">
+      <div class="copybar"><button class="btn big" data-act="copy" title="${esc(t('copyTip'))}">${t('copyPsd')}</button><span class="msg">${esc(st.msg)}</span><span class="hint">${esc(t('copyFor'))}</span></div>
       <div class="idrow">
         <label>${t('nameL')}<input data-id="name" value="${esc(eff.name)}" size="18"></label>
         <label>${t('shirtL')}<input data-id="shirtName" value="${esc(shirt)}" size="10" maxlength="15"></label>
@@ -2925,7 +2926,7 @@ function createPanel(raw0) {
         ${!st.auto || A.target == null ? `<label>${t('factor')}<input type="range" min="${lo}" max="${hi}" data-act="g" value="${st.g}"><b>${st.g}</b></label>` : ''}
         <label>${t('mode')}<select data-act="mode">${['split', 'scale', 'uniform'].map(x => `<option value="${x}"${x === st.mode ? ' selected' : ''}>${esc(t('m_' + x))}</option>`).join('')}</select></label>
         <span class="sp"></span>${nEdits() ? `<button class="ib" data-act="resetadj">${t('resetAdj')} (${nEdits()})</button>` : ''}
-        <button class="btn" data-act="copy">${t('copyPsd')}</button><span class="msg">${esc(st.msg)}</span></div>
+</div>
       <details${st.psdOpen ? ' open' : ''} data-act="psdtoggle"><summary>${t('psdTitle')}</summary>
         <textarea spellcheck="false" data-act="psd" aria-label="PSD">${esc(st.psd != null ? st.psd : A.psd.replace(/\r\n/g, '\n'))}</textarea>
         <div class="psdln"><button class="ib" data-act="reset">${t('resetPsd')}</button></div>${notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</details>
