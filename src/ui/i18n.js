@@ -90,5 +90,5 @@ const POS_ORDER = ['CF', 'SS', 'LWF', 'RWF', 'AMF', 'LMF', 'RMF', 'CMF', 'DMF', 
 
 // Nombres de tarjeta en ES: SOLO los verificados en la captura 6/9. El resto cae al nombre del editor (EN).
 // Card names in ES: ONLY those verified in screenshot 6/9. The rest fall back to the editor (EN) name.
-const CARD_NAME_ES = { P03: 'Mago del balón', S14: 'Hab. toque preciso' };
+const CARD_NAME_ES = {P01: 'Diez clásico', P02: 'Destructor', P03: 'Mago del balón', P04: 'Verticalidad', P05: 'As del eslalon', P06: 'Pasador', P07: 'Centrador', P08: 'Omnipresente', P09: 'Llegador', P10: 'Cañonero', P11: 'Baluarte', P12: 'Cazagoles', P13: 'Señuelo', P14: 'Adicto al gol', P15: 'Adalid', P16: 'Hombre de área', P17: 'Lateral ofensivo', P18: 'Delantero atrasado', S01: 'Juego al primer toque', S02: 'Exterior del pie', S14: 'Hab. toque preciso'};
 function cardLabel(full) { const code = full.slice(0, 3); return { code, name: (LANG === 'es' && CARD_NAME_ES[code]) || full.slice(4) }; }
