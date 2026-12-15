@@ -106,3 +106,8 @@ function cardOrigin(name, r, raw){
   if (pos !== 'GK' && STAT_RULES.some(([n, rule]) => n === name && rule(r.o, pos, r.P))) out.push('stats');
   return out;
 }
+
+// ES Catálogo completo de tarjetas del editor (código + nombre tal como se escribe en el PSD).
+// EN Full catalogue of editor cards (code + name as written in the PSD).
+const CARD_P_LIST = ['Classic No.10','Anchor Man','Trickster','Darting Run','Mazing Run','Pinpoint Pass','Early Cross','Box to Box','Incisive Run','Long Ranger','Enforcer','Goal Poacher','Dummy Runner','Free Roaming','Talisman','Fox in the Box','Offensive Sideback','Track Back'].map((n, i) => 'P' + String(i + 1).padStart(2, '0') + ' ' + n);
+const CARD_S_LIST = ['1-touch Play','Outside curve','Long Throw','Super-Sub','Speed Merchant','Long Range Drive','Shoulder Feint Skills','Turning Skills','Roulette Skills','Flip Flap Skills','Flicking Skills','Scissors Skills','Step On Skills','Deft Touch Skills','Knuckle Shot','Jumping Volley','Scissor Kick','Heel Flick','Weighted Pass','Double Touch','Run Around','Sombrero','180 Drag','Lunging Tackle','Diving Header','GK Long Throw'].map((n, i) => 'S' + String(i + 1).padStart(2, '0') + ' ' + n);

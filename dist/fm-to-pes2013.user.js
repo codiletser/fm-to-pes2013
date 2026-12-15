@@ -2267,6 +2267,11 @@ function cardOrigin(name, r, raw){
   return out;
 }
 
+// ES Catálogo completo de tarjetas del editor (código + nombre tal como se escribe en el PSD).
+// EN Full catalogue of editor cards (code + name as written in the PSD).
+const CARD_P_LIST = ['Classic No.10','Anchor Man','Trickster','Darting Run','Mazing Run','Pinpoint Pass','Early Cross','Box to Box','Incisive Run','Long Ranger','Enforcer','Goal Poacher','Dummy Runner','Free Roaming','Talisman','Fox in the Box','Offensive Sideback','Track Back'].map((n, i) => 'P' + String(i + 1).padStart(2, '0') + ' ' + n);
+const CARD_S_LIST = ['1-touch Play','Outside curve','Long Throw','Super-Sub','Speed Merchant','Long Range Drive','Shoulder Feint Skills','Turning Skills','Roulette Skills','Flip Flap Skills','Flicking Skills','Scissors Skills','Step On Skills','Deft Touch Skills','Knuckle Shot','Jumping Volley','Scissor Kick','Heel Flick','Weighted Pass','Double Touch','Run Around','Sombrero','180 Drag','Lunging Tackle','Diving Header','GK Long Throw'].map((n, i) => 'S' + String(i + 1).padStart(2, '0') + ' ' + n);
+
 // ===== src/model/level.js =====
 // SPDX-License-Identifier: MIT
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
@@ -2372,28 +2377,43 @@ function computePlayer(raw, opts={}){
 // ===== src/model/analyze.js =====
 // SPDX-License-Identifier: MIT
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
-// ES: Flujo de un jugador: ficha leída -> posición registrada + ajuste por CA -> resultado completo.
-// EN: Single-player flow: read page -> registered position + CA adjustment -> full result.
+// ES: Flujo de un jugador: ficha leída -> posición registrada + ajuste por CA -> resultado completo (todo editable).
+// EN: Single-player flow: read page -> registered position + CA adjustment -> full (fully editable) result.
 
-// ES opts: {pos?, secondary?, bias?, auto?=true, mode?='split', g?, offsets?}
-//     auto: calibra el factor g hacia el OVA objetivo caToPes(CA)+bias (y elige la posición si no se fija `pos`).
-//     auto=false: usa el factor manual `g`. offsets: ajustes manuales por habilidad (−15…+15), se suman al final.
-// EN: auto fits the factor g toward the target OVA caToPes(CA)+bias (and picks the position unless `pos` is set).
-//     auto=false uses the manual factor `g`. offsets: manual per-ability adjustments (−15…+15), added last.
-// Devuelve / Returns: {raw, r, psd, grades, target, auto, g, mode, warnings}
+// ES opts:
+//   pos, secondary   posición registrada fija / secundarias fijas (por defecto automáticas)
+//   auto=true        calibra el factor g hacia el OVA objetivo; auto=false usa el factor manual `g`
+//   target           OVA objetivo explícito (por defecto caToPes(CA) + bias)
+//   mode, offsets    método de ajuste y ajustes por habilidad (se suman al final, sin límite de ±15)
+//   post             {aa, da, wfa, wff, form, inj} sobrescribe valores que no entran en las fórmulas
+//   cards            lista final de tarjetas (por defecto las sugeridas)
+// EN: opts: fixed registered/secondary positions · auto fit toward the target OVA (or manual factor g) ·
+//   explicit target OVA (default caToPes(CA)+bias) · adjustment mode and per-ability offsets (no ±15 limit) ·
+//   post-overrides for values outside the formulas · final card list (default: suggested).
+// Devuelve / Returns: {raw, r, psd, grades, target, auto, g, mode, useAuto, warnings}; r.suggested = tarjetas propuestas / proposed cards.
 function analyze(raw, opts = {}) {
   const mode = opts.mode || 'split', offsets = opts.offsets || {};
   const hasCA = raw.ca != null && !isNaN(raw.ca);
-  const useAuto = opts.auto !== false && hasCA;
-  const target = hasCA ? Math.max(PES_MIN_OVA, Math.min(99, caToPes(raw.ca) + (opts.bias || 0))) : null;
+  const clampT = v => Math.max(PES_MIN_OVA, Math.min(99, v));
+  const target = opts.target != null ? clampT(opts.target) : hasCA ? clampT(caToPes(raw.ca) + (opts.bias || 0)) : null;
+  const useAuto = opts.auto !== false && target != null;
   let pos = opts.pos, g = useAuto ? 0 : (opts.g || 0), auto = null;
   if (useAuto) {
-    // El ajuste se calibra SIN los offsets manuales: arrastrar una habilidad no recalibra el resto.
-    // The fit ignores the manual offsets: dragging one ability does not recalibrate the rest.
+    // El ajuste se calibra SIN los offsets manuales: editar una habilidad no recalibra el resto.
+    // The fit ignores the manual offsets: editing one ability does not recalibrate the rest.
     if (pos) { const f = findFactor(raw, { pos, offsets: {}, mode, target }); g = f.g; auto = { pos, g, diff: f.diff, from: null, manual: true }; }
     else { auto = autoRegistered(raw, { offsets: {}, mode, target }); pos = auto.pos; g = auto.g; }
   }
   const r = computePlayer(raw, { pos, offsets, global: g, mode, secondary: opts.secondary });
+  r.suggested = r.cards.slice();
+  const p = opts.post || {};
+  if (p.aa != null) r.o.AttackAwareness = p.aa;
+  if (p.da != null) r.o.DefenceAwareness = p.da;
+  if (p.wfa != null) r.o.WeakFootAccuracy = p.wfa;
+  if (p.wff != null) r.o.WeakFootFrequency = p.wff;
+  if (p.form != null) r.form = p.form;
+  if (p.inj != null) r.inj = p.inj;
+  if (opts.cards) r.cards = opts.cards.slice();
   const warnings = [];
   if (!raw.loggedIn) warnings.push('notLoggedIn');   // faltan atributos ocultos / hidden attributes missing
   if (!hasCA) warnings.push('noCA');
@@ -2411,7 +2431,7 @@ const PSD_LABEL = {Attack:'Attack',Defence:'Defence',BodyBalance:'Body Balance',
 function toPSD(raw,r){
   const L=[];
   L.push('Name: '+raw.name);
-  L.push('Shirtname: '+shirtName(raw.name));
+  L.push('Shirtname: '+(raw.shirtName!=null?raw.shirtName:shirtName(raw.name)));   // raw.shirtName = edición manual / manual edit
   L.push('Nationality: '+natLabel(raw.nationality));
   L.push('Age: '+r.P.Age);
   L.push('Foot: '+(raw.foot==='Left'?'L':'R'));
@@ -2507,8 +2527,10 @@ const STR = {
     ovaHere: 'OVA en esa posición', starNote: '★ = valoración ajustada al CA',
     vSkills: 'Habilidades', vPitch: 'Cancha', vProgress: 'Progreso', auto: 'Auto', mode: 'Modo', factor: 'Factor',
     m_split: 'split (físicas fijas)', m_scale: 'scale (todas)', m_uniform: 'uniform (±puntos)', resetAdj: 'Restablecer ajustes',
-    posHint: 'Clic: registrada · Mayús+clic: secundaria', dragHint: 'Arrastra una barra para ajustar (±15) · doble clic: restablecer',
-    others: 'Otros', psdToggle: 'PSD', foot2: 'Pie',
+    posHint: 'Clic: registrada · Mayús+clic: secundaria', dragHint: 'Arrastra cualquier valor para editarlo · doble clic: volver al propuesto',
+    others: 'Otros', psdToggle: 'PSD', foot2: 'Pie', nameL: 'Nombre', shirtL: 'Camiseta', natL: 'Nación', recapture: 'Reiniciar captura', recaptureTip: 'Vuelve a leer la ficha y descarta todas las ediciones',
+    cardsAll: 'Tarjetas', cardsHint: 'clic = elegir · • = sugerida por el script', cardsRestore: 'Restaurar sugeridas', capOver: '%s tarjetas elegidas, tope sugerido %s (P: %s)', ovaTarget: 'OVA obj.', ovaTargetTip: 'OVA objetivo del autoajuste (por defecto CA→OVA); escribe otro valor para cambiarlo',
+    credits: 'Proyecto de fans, sin afiliación con Konami, Sports Interactive ni FMInside. Fórmulas del motor: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (uso con crédito). Ajuste de nivel, posición automática, tarjetas, topes y panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (MIT). Datos de calibración: PES Master, SoFIFA, FMInside.',
   },
   en: {
     title: 'FM → PES 2013', tab1: 'Player information', tab2: 'Skills', tab3: 'Skills', tab4: 'Position',
@@ -2538,8 +2560,10 @@ const STR = {
     ovaHere: 'OVA at that position', starNote: '★ = rating adjusted to CA',
     vSkills: 'Skills', vPitch: 'Pitch', vProgress: 'Progress', auto: 'Auto', mode: 'Mode', factor: 'Factor',
     m_split: 'split (physicals fixed)', m_scale: 'scale (all)', m_uniform: 'uniform (±points)', resetAdj: 'Reset adjustments',
-    posHint: 'Click: registered · Shift+click: secondary', dragHint: 'Drag a bar to adjust (±15) · double-click: reset',
-    others: 'Other', psdToggle: 'PSD', foot2: 'Foot',
+    posHint: 'Click: registered · Shift+click: secondary', dragHint: 'Drag any value to edit it · double-click: back to the proposed one',
+    others: 'Other', psdToggle: 'PSD', foot2: 'Foot', nameL: 'Name', shirtL: 'Shirt', natL: 'Nation', recapture: 'Reset capture', recaptureTip: 'Re-reads the page and discards every edit',
+    cardsAll: 'Cards', cardsHint: 'click = choose · • = suggested by the script', cardsRestore: 'Restore suggested', capOver: '%s cards chosen, suggested cap %s (P: %s)', ovaTarget: 'Target OVA', ovaTargetTip: 'Auto-fit target OVA (default CA→OVA); type another value to change it',
+    credits: 'Fan project, not affiliated with Konami, Sports Interactive or FMInside. Engine formulas: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (used with credit). Level adjustment, automatic position, cards, caps and panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (MIT). Calibration data: PES Master, SoFIFA, FMInside.',
   },
 };
 // %s posicional / positional %s
@@ -2573,7 +2597,6 @@ const THEME = {
   hi: '#fdd511', mid2: '#d9f54c', low: '#ea3f3c', white: '#faffff',   // valores / values (80+, 75–79, red, default)
   cardP: '#e2ce69', cardS: '#90e361',                                  // tarjetas / cards
   glow: '#1ac4ff',                                                     // acento / accent
-  bands: ['#623734', '#624c35', '#626237', '#626237', '#376235'],      // franjas de progreso / progress bands
   grade: ['#9aa0a6', '#5fcf6b', '#d9f54c', '#ff9f2e', '#ea3f3c'],      // letras E→A (propuesta / proposal)
 };
 const POS_GROUP_COLOR = p => p === 'GK' ? THEME.gk : (p === 'SWP' || p === 'CB' || p === 'LB' || p === 'RB') ? THEME.def : (p === 'LWF' || p === 'RWF' || p === 'SS' || p === 'CF') ? THEME.fwd : THEME.mid;
@@ -2582,154 +2605,139 @@ const valColor = v => v >= 80 ? THEME.hi : v >= 75 ? THEME.mid2 : THEME.white;
 const CSS = `
 :host{all:initial}
 *{box-sizing:border-box}
-.wrap{position:fixed;right:12px;bottom:12px;z-index:2147483647;width:500px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);display:flex;flex-direction:column;
-  background:rgba(14,16,22,.94);color:${THEME.white};border:1px solid rgba(255,255,255,.14);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.6);
+.wrap{position:fixed;right:12px;bottom:12px;z-index:2147483647;width:780px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);display:flex;flex-direction:column;
+  background:rgba(14,16,22,.95);color:${THEME.white};border:1px solid rgba(255,255,255,.14);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.6);
   font:600 12px/1.2 "Arial Narrow","Roboto Condensed","Segoe UI",system-ui,sans-serif;letter-spacing:.2px;user-select:none}
-.wrap.min{width:auto}
-.wrap.min .body{display:none}
-.body{overflow:auto;padding:0 10px 8px}
-header{display:flex;align-items:center;gap:6px;padding:6px 10px}
-header .logo{width:18px;height:18px;flex:none}
-header .ttl{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .ttl small{font-weight:400;opacity:.6;margin-left:6px}
-button,select,input{font:inherit;color:inherit}
-button{cursor:pointer}
+.wrap.min{width:auto}.wrap.min .body{display:none}
+.body{overflow:auto;padding:8px 10px 6px}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .ib{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:1px 7px}
 .ib:hover{background:rgba(255,255,255,.18)}
-.ib.on{background:#1ac4ff33;border-color:${THEME.glow}}
-.top{display:flex;align-items:center;gap:10px;padding:4px 0 6px;border-bottom:2px dotted rgba(255,255,255,.4)}
-.ovr{font-size:34px;font-weight:800;font-style:italic;line-height:1;min-width:54px;text-align:center}
-.ovr small{font-size:11px;font-weight:400;vertical-align:top;opacity:.7}
+.idrow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding-bottom:6px;border-bottom:2px dotted rgba(255,255,255,.4)}
+.idrow label{display:inline-flex;align-items:center;gap:3px;font-weight:400;font-size:11px;opacity:.95}
+.idrow input,.idrow select{background:#0a0c10;border:1px solid #444;border-radius:3px;padding:2px 4px;min-width:0}
+.idrow .sp{flex:1}
+.main{display:grid;grid-template-columns:196px 1fr;gap:12px;padding-top:8px}
+.mp{position:relative;width:196px;height:272px;border:2px solid rgba(255,255,255,.8);border-radius:4px;overflow:hidden;
+  background:repeating-linear-gradient(#87ae4b 0 27px,#7aa440 27px 54px)}
+.ln{position:absolute;border:1px solid rgba(255,255,255,.7);pointer-events:none}
+.ln.c{left:0;right:0;top:50%;border-width:1px 0 0}
+.ln.ct{left:50%;top:50%;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%)}
+.ln.bx{left:50%;width:100px;height:36px;transform:translateX(-50%)}.ln.bx.t{top:0;border-top:0}.ln.bx.b{bottom:0;border-bottom:0}
+.pc{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;padding:0;width:40px;line-height:1}
+.pc em{font-style:normal;font-weight:800;font-size:13px;text-shadow:0 0 2px #000,0 0 3px #000}
+.pc i{font-style:normal;font-size:10px;font-weight:700;background:#262626;border-left:3px solid var(--c);padding:1px 4px;color:#fff;min-width:30px;text-align:center}
+.pc.sec i{background:#3a3a3a}
+.pc.reg{background:rgba(0,0,0,.35);outline:2px solid ${THEME.glow};outline-offset:1px;border-radius:2px;z-index:2}
+.pc.off{opacity:.32;filter:grayscale(.4) brightness(.7)}
+.pc:hover{opacity:1;filter:none;z-index:3}
+.rt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.top{display:flex;align-items:center;gap:8px}
+.ovr{display:flex;flex-direction:column;align-items:center;min-width:60px}
+.ovr input{text-align:center;font-weight:800}
+.ovr small{font-size:9px;font-weight:400;opacity:.65}.ovr .big small{font-size:11px;vertical-align:top}
 .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:1}
 .gr div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);padding:2px 6px;display:flex;justify-content:space-between;align-items:center}
 .gr span{opacity:.8;font-size:10px}.gr b{font-size:14px;font-style:italic}
-.meta{font-weight:400;font-size:11px;opacity:.8;text-align:right;line-height:1.3}
-.tag{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:16px;padding:0 4px;background:#2a2a2a;border-left:3px solid var(--c);font-size:11px;font-weight:700;border-radius:1px;color:#fff;border-top:0;border-right:0;border-bottom:0}
-.tag.dim{opacity:.4}.tag.reg{background:#454545;box-shadow:0 0 0 1px ${THEME.glow}}
-button.tag{cursor:pointer}button.tag:hover{filter:brightness(1.4)}
-.poss{display:flex;flex-wrap:wrap;gap:3px;padding:6px 0 2px;align-items:center}
-.hint{font-weight:400;font-size:10px;opacity:.55;padding:0 0 4px}
-.views{display:flex;gap:2px;border-bottom:1px solid rgba(255,255,255,.15);margin-top:4px}
-.v{background:transparent;border:0;border-bottom:2px solid transparent;padding:3px 10px;opacity:.6}
-.v.on{opacity:1;border-bottom-color:${THEME.glow}}
-.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;padding-top:4px}
-.sk{display:grid;grid-template-columns:1fr 40px 22px;align-items:center;gap:5px;height:19px;padding:0 3px;border-radius:2px;cursor:ew-resize;touch-action:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.sk{display:grid;grid-template-columns:1fr 54px 22px;align-items:center;gap:5px;height:19px;padding:0 3px;border-radius:2px;cursor:ew-resize;touch-action:none}
 .sk:hover{background:linear-gradient(90deg,#1ac4ff2e,transparent)}
-.sk .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sk .vv{text-align:right;font-weight:800}
-.sk.mod .lb::after{content:" ●";color:${THEME.glow};font-size:8px}
-.bar{height:5px;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%}
-.oth{display:flex;flex-wrap:wrap;gap:3px 12px;padding:5px 3px 0;font-weight:400;font-size:11px}
-.oth b{margin-left:3px}
-.cards{display:flex;flex-wrap:wrap;gap:4px;padding:6px 0 0}
-.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--c);border-radius:2px;padding:1px 5px 1px 1px;background:rgba(0,0,0,.35)}
-.chip .cd{background:var(--c);color:#111;font-weight:800;padding:0 4px;border-radius:1px}
-.chip.dropped{opacity:.4;text-decoration:line-through}
-.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 0 2px;border-top:1px solid rgba(255,255,255,.12);margin-top:6px;font-weight:400;font-size:11px}
+.sk .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sk .vv{text-align:right;font-weight:800}
+.sk.mod .lb::after,.dn.mod::after{content:" ●";color:${THEME.glow};font-size:8px}
+.bar{height:5px;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%}
+.oth{display:flex;flex-wrap:wrap;gap:4px 6px}
+.dn{display:inline-flex;gap:5px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:3px;padding:2px 6px;cursor:ew-resize;touch-action:none;font-weight:400;font-size:11px}
+.dn:hover{border-color:${THEME.glow}}.dn b{font-weight:800;font-size:13px;min-width:10px;text-align:right}
+.hint{font-weight:400;font-size:10px;opacity:.55}
+.cardsec{padding-top:8px;margin-top:8px;border-top:1px solid rgba(255,255,255,.12)}
+.cardsec h4{margin:0 0 4px;font-size:11px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.cardsec h4 span{font-weight:400;opacity:.65;font-size:10px}
+.cards{display:flex;flex-wrap:wrap;gap:3px}
+.chip{display:inline-flex;align-items:center;gap:3px;border:1px solid rgba(255,255,255,.18);border-radius:2px;padding:0 5px 0 0;background:rgba(0,0,0,.3);opacity:.5;font-size:11px;height:18px}
+.chip .cd{color:var(--c);font-weight:800;padding:0 3px}
+.chip:hover{opacity:1}
+.chip.on{opacity:1;border-color:var(--c);background:rgba(255,255,255,.06)}.chip.on .cd{background:var(--c);color:#111}
+.chip.sug:not(.on){opacity:.85;border-style:dashed;border-color:var(--c)}
+.chip.sug::after{content:"•";color:${THEME.glow};margin-left:2px}
+.warnc{color:#ff9f2e}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 0 2px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px;font-weight:400;font-size:11px}
 .ctl label{display:inline-flex;align-items:center;gap:4px}
-input[type=number]{width:46px;background:#0a0c10;border:1px solid #444;border-radius:3px;padding:1px 3px}
-select{background:#0a0c10;border:1px solid #444;border-radius:3px;padding:1px 2px}
-input[type=range]{width:90px}
-.warn{background:#5a2a12;border:1px solid #ff9f2e;border-radius:3px;padding:3px 6px;font-weight:400;font-size:11px;margin-top:5px}
-.pitch{width:100%;max-width:260px;height:auto;display:block;margin:6px auto 0;border-radius:4px;border:2px solid rgba(255,255,255,.85)}
-.pitch text{font-family:inherit;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:2.2px}
-.btn{background:linear-gradient(#2d7de6,#1f5db8);border:0;border-radius:3px;padding:4px 12px;font-weight:700}
-.btn:hover{filter:brightness(1.15)}
-details{margin-top:6px;font-weight:400}
-details summary{cursor:pointer;font-weight:600;opacity:.9}
+.ctl input[type=range]{width:90px}.ctl .sp{flex:1}
+select,input[type=number]{background:#0a0c10;border:1px solid #444;border-radius:3px;padding:1px 3px}
+.warn{background:#5a2a12;border:1px solid #ff9f2e;border-radius:3px;padding:3px 6px;font-weight:400;font-size:11px;margin-bottom:6px}
+.btn{background:linear-gradient(#2d7de6,#1f5db8);border:0;border-radius:3px;padding:4px 12px;font-weight:700}.btn:hover{filter:brightness(1.15)}
+details{margin-top:6px;font-weight:400}details summary{cursor:pointer;font-weight:600}
 textarea{width:100%;height:84px;margin-top:4px;background:#0a0c10;color:#cfe8ff;border:1px solid #333;border-radius:3px;font:11px/1.3 ui-monospace,Consolas,monospace;padding:5px;resize:vertical;user-select:text}
-.psdln{display:flex;gap:6px;align-items:center;margin-top:4px}
-.msg{font-size:11px;opacity:.85}
+.psdln{display:flex;gap:6px;align-items:center;margin-top:4px}.msg{font-size:11px;opacity:.85}
 ul{margin:3px 0 0 16px;padding:0;font-size:11px}
+.cred{margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.1);font-weight:400;font-size:10px;opacity:.6;line-height:1.35}
+.cred a{color:${THEME.glow};text-decoration:none}.cred a:hover{text-decoration:underline}
 `;
 
 // ===== src/ui/components.js =====
 // SPDX-License-Identifier: MIT
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
-// ES: Componentes del panel (devuelven HTML/SVG como texto): barra, letra, chapa de posición, mini mapa, cancha, tarjeta.
-// EN: Panel components (return HTML/SVG as text): bar, grade, position tag, mini map, pitch, card chip.
+// ES: Componentes del panel (devuelven HTML como texto): barra, letra, chapa, mini estadio, número arrastrable, tarjeta.
+// EN: Panel components (return HTML as text): bar, grade, tag, mini stadium, draggable number, card chip.
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ES Barra con el relleno del color del tramo. / EN Bar whose fill takes the tier colour.
 function barHTML(v) { const w = Math.max(0, Math.min(100, v)); return `<span class="bar"><i style="width:${w}%;background:${valColor(v)}"></i></span>`; }
 
-// ES Fila de habilidad: etiqueta, barra opcional y valor. / EN Ability row: label, optional bar and value.
-// `key` activa el arrastre y `mod` marca que tiene ajuste manual. / `key` enables dragging, `mod` marks a manual adjustment.
+// ES Fila de habilidad arrastrable (1–99). `mod` = tiene ajuste manual. / EN Draggable ability row (1–99). `mod` = manually adjusted.
 function skillRow(label, v, key, mod) {
   return `<div class="sk${mod ? ' mod' : ''}" data-k="${key}"><span class="lb">${esc(label)}</span>${barHTML(v)}<span class="vv" style="color:${valColor(v)}">${esc(v)}</span></div>`;
 }
 
+// ES Número pequeño arrastrable (awareness, pie débil, forma, lesión). / EN Small draggable number (awareness, weak foot, form, injury).
+function dnum(label, v, key, mod) { return `<span class="dn${mod ? ' mod' : ''}" data-ex="${key}" title="${esc(label)}">${esc(label)}<b>${esc(v)}</b></span>`; }
+
 // ES Letra de grado (E–A). / EN Grade letter (E–A).
 function gradeHTML(g) { return `<b style="color:${THEME.grade[g.level]}">${g.letter}</b>`; }
 
-// ES Chapa de posición con franja de color por zona. / EN Position tag with zone colour stripe.
-function posTag(p, cls = '', btn = false) {
-  const tag = btn ? 'button' : 'span';
-  return `<${tag} class="tag ${cls}" style="--c:${POS_GROUP_COLOR(p)}"${btn ? ` data-act="pos" data-p="${p}" title="${esc(posName(p))}"` : ''}>${esc(posCode(p))}</${tag}>`;
-}
+// ES Coordenadas (x, y en %) de cada posición en el mini estadio; arriba = ataque.
+// EN Coordinates (x, y in %) of each position on the mini stadium; top = attack.
+const MINI_XY = { CF: [50, 10], SS: [50, 23], LWF: [14, 20], RWF: [86, 20], AMF: [50, 36], LMF: [12, 47], RMF: [88, 47], CMF: [50, 49], DMF: [50, 61], LB: [12, 72], RB: [88, 72], CB: [50, 73], SWP: [50, 84], GK: [50, 95] };
 
-// ES Mini mapa de posiciones (ficha de información): registrada resaltada, secundarias encendidas, resto atenuado.
-// EN Small position map (info page): registered highlighted, secondaries lit, the rest dimmed.
-const MINIMAP_ROWS = [['LWF', 'SS', 'CF', 'RWF'], ['LMF', 'DMF', 'CMF', 'AMF', 'RMF'], ['LB', 'SWP', 'CB', 'RB'], ['GK']];
-function miniMap(reg, secondary) {
-  return `<div class="mm">${MINIMAP_ROWS.map(row => `<div class="r">${row.map(p => posTag(p, p === reg ? 'reg' : secondary.includes(p) ? '' : 'dim')).join('')}</div>`).join('')}</div>`;
-}
-
-// ES Chip de tarjeta: P dorado, S verde; atenuado si fue descartada por tope.
-// EN Card chip: P gold, S green; dimmed when dropped by the cap.
-function cardChip(full, { origins = [], dropped = false, why = '' } = {}) {
-  const { code, name } = cardLabel(full);
-  const color = code[0] === 'P' ? THEME.cardP : THEME.cardS;
-  const tip = dropped ? why : origins.map(o => t('origin' + o[0].toUpperCase() + o.slice(1))).join(' · ');
-  return `<span class="chip${dropped ? ' dropped' : ''}" style="--c:${color}" title="${esc(tip)}"><span class="cd">${code}</span>${esc(name)}</span>`;
-}
-
-// ES Coordenadas de cada posición en la cancha (x: izq→der, y: arriba=ataque; 0–100).
-// EN Position coordinates on the pitch (x: left→right, y: top = attack; 0–100).
-const PITCH_XY = { GK: [50, 91], SWP: [50, 80], CB: [50, 72], LB: [13, 68], RB: [87, 68], DMF: [50, 59], CMF: [50, 48], LMF: [13, 45], RMF: [87, 45], AMF: [50, 35], LWF: [15, 22], RWF: [85, 22], SS: [50, 24], CF: [50, 12] };
-
-// ES Cancha con chapa de posición + OVA + nombre (sin círculos). `players` = [{pos, ova, name, dim}] — admite un 11 completo.
-// EN Pitch with position tag + OVA + name (no circles). `players` = [{pos, ova, name, dim}] — ready for a full XI.
-function pitchSVG(players) {
-  const W = 340, H = 460, stripes = [];
-  for (let i = 0; i < 10; i++) stripes.push(`<rect x="0" y="${i * H / 10}" width="${W}" height="${H / 10}" fill="${i % 2 ? '#7aa440' : '#87ae4b'}"/>`);
-  const line = 'fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.5"';
-  const field = `${stripes.join('')}<rect x="6" y="6" width="${W - 12}" height="${H - 12}" ${line}/><line x1="6" y1="${H / 2}" x2="${W - 6}" y2="${H / 2}" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>
-    <circle cx="${W / 2}" cy="${H / 2}" r="34" ${line}/><rect x="${W / 2 - 70}" y="6" width="140" height="62" ${line}/><rect x="${W / 2 - 70}" y="${H - 68}" width="140" height="62" ${line}/>
-    <rect x="${W / 2 - 32}" y="6" width="64" height="24" ${line}/><rect x="${W / 2 - 32}" y="${H - 30}" width="64" height="24" ${line}/>`;
-  const marks = players.map(p => {
-    const [px, py] = PITCH_XY[p.pos], x = px * W / 100, y = py * H / 100, c = POS_GROUP_COLOR(p.pos), o = p.dim ? .45 : 1;
-    const label = posCode(p.pos);
-    return `<g opacity="${o}"><text x="${x}" y="${y - 12}" text-anchor="middle" font-size="15" fill="${p.ova >= 80 ? THEME.hi : p.ova >= 75 ? THEME.mid2 : '#fff'}">${p.ova}</text>
-      <rect x="${x - 17}" y="${y - 8}" width="34" height="14" fill="#262626"/><rect x="${x - 17}" y="${y - 8}" width="3" height="14" fill="${c}"/>
-      <text x="${x + 1}" y="${y + 3}" text-anchor="middle" font-size="10" fill="#fff" stroke="none">${esc(label)}</text>
-      ${p.name ? `<text x="${x}" y="${y + 21}" text-anchor="middle" font-size="12" fill="#fff">${esc(p.name)}</text>` : ''}</g>`;
+// ES Mini estadio: cada posición muestra su OVA. Registrada resaltada, secundarias encendidas, el resto atenuado.
+// Clic = registrada · Mayús+clic = secundaria. Admite un jugador (hoy) y se puede ampliar a un 11.
+// EN Mini stadium: every position shows its OVA. Registered highlighted, secondaries lit, the rest dimmed.
+// Click = registered · Shift+click = secondary. One player today; can grow into a full XI.
+function miniPitch(r) {
+  const cells = POS_ORDER.map(p => {
+    const [x, y] = MINI_XY[p], ova = r.ovaSame[p], cls = p === r.pos ? 'reg' : r.secondary.includes(p) ? 'sec' : 'off';
+    return `<button class="pc ${cls}" data-act="pos" data-p="${p}" style="left:${x}%;top:${y}%;--c:${POS_GROUP_COLOR(p)}" title="${esc(posName(p))}"><em style="color:${valColor(ova)}">${ova}</em><i>${esc(posCode(p))}</i></button>`;
   }).join('');
-  return `<svg class="pitch" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${field}${marks}</svg>`;
+  return `<div class="mp"><div class="ln c"></div><div class="ln bx t"></div><div class="ln bx b"></div><div class="ln ct"></div>${cells}</div>`;
 }
 
-// ES Hoja de progreso: franjas de color, eje Y 40–100, punto con la valoración actual (sin proyección).
-// EN Progress sheet: colour bands, Y axis 40–100, dot with the current rating (no projection).
-function progressSVG(ova) {
-  const W = 300, H = 340, L = 40, T = 12, B = 34, pw = W - L - 12, ph = H - T - B;
-  const y = v => T + (100 - v) / 60 * ph;           // 40..100
-  const bands = THEME.bands.map((c, i) => { const hi = 100 - i * 5, lo = hi - 5; return `<rect x="${L}" y="${y(hi)}" width="${pw}" height="${y(lo) - y(hi)}" fill="${c}"/>`; }).join('');
-  const grid = [40, 50, 60, 70, 80, 90, 100].map(v => `<line x1="${L}" y1="${y(v)}" x2="${L + pw}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#8a8a8a">${v}</text>`).join('');
-  const dot = `<line x1="${L}" y1="${y(ova)}" x2="${L + 14}" y2="${y(ova)}" stroke="${THEME.glow}" stroke-width="2"/><circle cx="${L + 14}" cy="${y(ova)}" r="5" fill="${THEME.glow}"/><circle cx="${L + 14}" cy="${y(ova)}" r="10" fill="${THEME.glow}" opacity=".25"/>`;
-  const xl = [['2013', L], ['2018', L + pw / 2], ['2023', L + pw]].map(([s, x]) => `<text x="${x}" y="${H - 10}" text-anchor="${s === '2013' ? 'start' : s === '2023' ? 'end' : 'middle'}" font-size="12" fill="#8a8a8a">${s}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:260px;background:#131313;border-radius:4px;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">${bands}${grid}${dot}${xl}</svg>`;
+// ES Chip de tarjeta del catálogo: `on` = elegida, `sug` = sugerida por el script. P dorado, S verde.
+// EN Catalogue card chip: `on` = chosen, `sug` = suggested by the script. P gold, S green.
+function cardChip(full, { on = false, sug = false, tip = '' } = {}) {
+  const { code, name } = cardLabel(full), color = code[0] === 'P' ? THEME.cardP : THEME.cardS;
+  return `<button class="chip${on ? ' on' : ''}${sug ? ' sug' : ''}" style="--c:${color}" data-act="card" data-card="${esc(full)}" title="${esc(tip)}"><span class="cd">${code}</span>${esc(name)}</button>`;
 }
 
-// ===== src/ui/pages.js =====
+// ===== src/ui/panel.js =====
 // SPDX-License-Identifier: MIT
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
-// ES: Vistas del panel compacto: Habilidades (arrastrables), Cancha y Progreso.
-// EN: Compact panel views: Skills (draggable), Pitch and Progress.
+// ES: Panel compacto (Shadow DOM), sin encabezado ni pestañas. Todo lo que entra al PSD es editable;
+//     por defecto se usa todo lo propuesto por el script.
+// EN: Compact panel (Shadow DOM), no header or tabs. Everything that goes into the PSD is editable;
+//     by default everything proposed by the script is used.
 
-// Habilidades en el orden del editor; etiqueta i18n + clave PES.
-// Abilities in editor order; i18n label + PES key.
+// ES Copia: GM_setClipboard con respaldo a navigator.clipboard. / EN Copy: GM_setClipboard with navigator.clipboard fallback.
+async function copyText(text) {
+  try { if (typeof GM_setClipboard === 'function') { GM_setClipboard(text, 'text'); return true; } } catch (e) {}
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  return false;
+}
+
+// ES Números pequeños editables: clave -> [mín, máx, valor actual]. La lesión es A/B/C (índice 0–2).
+// EN Small editable numbers: key -> [min, max]. Injury is A/B/C (index 0–2).
+const EXTRA_RANGE = { aa: [1, 3], da: [1, 3], wfa: [1, 8], wff: [1, 8], form: [1, 8], inj: [0, 2] };
+const INJ = ['A', 'B', 'C'];
 const SKILL_ROWS = [
   ['attack', 'Attack'], ['defence', 'Defence'], ['header', 'HeaderAccuracy'], ['dribbleAcc', 'DribbleAccuracy'],
   ['spAcc', 'ShortPassAccuracy'], ['spSpd', 'ShortPassSpeed'], ['lpAcc', 'LongPassAccuracy'], ['lpSpd', 'LongPassSpeed'],
@@ -2739,125 +2747,112 @@ const SKILL_ROWS = [
   ['tenacity', 'Tenacity'], ['teamwork', 'Teamwork'], ['gk', 'GoalKeepingSkill'],
 ];
 
-// ES Vista de habilidades: 2 columnas, cada fila se arrastra para ajustar ±15.
-// EN Skills view: 2 columns, each row can be dragged to adjust ±15.
-function viewSkills(A, st) {
-  const o = A.r.o, off = st.offsets;
-  const rows = SKILL_ROWS.map(([l, k]) => skillRow(t(l), Math.round(o[k]), k, !!off[k])).join('');
-  const oth = [[t('form'), A.r.form], [t('injury'), A.r.inj], [t('attAtt'), o.AttackAwareness], [t('defAtt'), o.DefenceAwareness], [t('wfAcc'), o.WeakFootAccuracy], [t('wfFreq'), o.WeakFootFrequency]]
-    .map(([k, v]) => `<span>${esc(k)}<b>${esc(v)}</b></span>`).join('');
-  return `<div class="grid">${rows}</div><div class="oth">${oth}</div><div class="hint">${esc(t('dragHint'))}</div>`;
-}
-
-// ES Cancha: registrada resaltada, secundarias atenuadas (admite un 11 completo en pitchSVG).
-// EN Pitch: registered highlighted, secondaries dimmed (pitchSVG accepts a full XI).
-function viewPitch(A) {
-  const { raw, r } = A;
-  return pitchSVG([{ pos: r.pos, ova: r.ovaSame[r.pos], name: shirtName(raw.name) }, ...r.secondary.map(p => ({ pos: p, ova: r.ovaSame[p], name: '', dim: true }))]);
-}
-
-// ES Progreso: valoración actual sobre las franjas (sin proyección). EN Progress: current rating on the bands (no projection).
-function viewProgress(A) { return progressSVG(A.r.ovaSame[A.r.pos]) + `<div class="hint" style="text-align:center">${esc(t('progressNote'))}</div>`; }
-
-const VIEWS = [['skills', 'vSkills', viewSkills], ['pitch', 'vPitch', viewPitch], ['progress', 'vProgress', viewProgress]];
-
-// ===== src/ui/panel.js =====
-// SPDX-License-Identifier: MIT
-// © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
-// ES: Panel flotante compacto (Shadow DOM): todo en una vista, ajustes por arrastre, auto-ajuste por CA, PSD plegable.
-// EN: Compact floating panel (Shadow DOM): one view, drag adjustments, CA auto-adjust, collapsible PSD.
-
-// Icono propio: chapa de posición / Own icon: position tag.
-const LOGO = '<svg class="logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="10" fill="#14181f"/><rect x="6" y="14" width="52" height="24" rx="3" fill="#2a2f3a"/><rect x="6" y="14" width="7" height="24" fill="#91ce00"/><text x="35" y="31" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="14" fill="#fff">FM→PES</text><path d="M10 50h40m-8-7 8 7-8 7" fill="none" stroke="#1ac4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-// ES Copia: GM_setClipboard con respaldo a navigator.clipboard. / EN Copy: GM_setClipboard with navigator.clipboard fallback.
-async function copyText(text) {
-  try { if (typeof GM_setClipboard === 'function') { GM_setClipboard(text, 'text'); return true; } } catch (e) {}
-  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
-  return false;
-}
-
-function createPanel(raw) {
+function createPanel(raw0) {
   const host = document.createElement('div'); host.id = 'fm2pes-host';
   const sh = host.attachShadow({ mode: 'open' });
-  // ES Estado de la UI: pos fija la registrada (null = automática); offsets = ajustes por habilidad.
-  // EN UI state: pos fixes the registered position (null = automatic); offsets = per-ability adjustments.
-  const st = { view: 'skills', min: false, pos: null, secondary: null, bias: 0, auto: true, mode: 'split', g: 0, offsets: {}, psd: null, psdOpen: false, msg: '' };
-  let A;
+  let cap = raw0;                                    // captura actual de la ficha / current page capture
+  const fresh = () => ({ min: false, id: {}, pos: null, secondary: null, auto: true, mode: 'split', g: 0, target: null, offsets: {}, post: {}, cards: null, psd: null, psdOpen: false, msg: '' });
+  let st = fresh(), A;
+  // ES Ficha efectiva = captura + ediciones de identidad. EN Effective page = capture + identity edits.
+  const effRaw = () => ({ ...cap, ...st.id });
   const recompute = () => {
-    A = analyze(raw, { pos: st.pos || undefined, secondary: st.secondary || undefined, bias: st.bias, auto: st.auto, mode: st.mode, g: st.g, offsets: st.offsets });
+    A = analyze(effRaw(), { pos: st.pos || undefined, secondary: st.secondary || undefined, auto: st.auto, mode: st.mode, g: st.g, target: st.target, offsets: st.offsets, post: st.post, cards: st.cards || undefined });
     st.psd = null;
   };
   recompute();
 
-  function noteText(n) {
-    if (n.k === 'gk') return t('n_gk', n.f, n.v); if (n.k === 'dyn') return t('n_dyn', n.f);
-    if (n.k === 'height') return t('n_height', n.v); if (n.k === 'weight') return t('n_weight', n.v); return '';
-  }
+  const nEdits = () => Object.keys(st.offsets).length + Object.keys(st.post).length + Object.keys(st.id).length + (st.cards ? 1 : 0) + (st.pos ? 1 : 0) + (st.target != null ? 1 : 0);
+  const noteText = n => n.k === 'gk' ? t('n_gk', n.f, n.v) : n.k === 'dyn' ? t('n_dyn', n.f) : n.k === 'height' ? t('n_height', n.v) : n.k === 'weight' ? t('n_weight', n.v) : '';
+  const extraVal = k => k === 'aa' ? A.r.o.AttackAwareness : k === 'da' ? A.r.o.DefenceAwareness : k === 'wfa' ? A.r.o.WeakFootAccuracy : k === 'wff' ? A.r.o.WeakFootFrequency : k === 'form' ? A.r.form : INJ.indexOf(A.r.inj);
 
   function render() {
     const keepScroll = (sh.querySelector('.body') || {}).scrollTop || 0;
-    const { r, grades } = A, ova = r.ovaSame[r.pos], hasCA = raw.ca != null;
-    const [lo, hi] = ADJUST_RANGE[st.mode], nMod = Object.keys(st.offsets).length;
-    const notes = r.notes.map(noteText).filter(Boolean);
-    const view = VIEWS.find(v => v[0] === st.view);
-    sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}">
-      <header>${LOGO}<div class="ttl">${esc(raw.name)}<small>${esc(raw.club || '')}</small></div>
-        <button class="ib" data-act="lang">${t('lang')}</button><button class="ib" data-act="min" title="${esc(t('minimize'))}">${st.min ? '▢' : '–'}</button></header>
-      <div class="body">
-        <div class="top"><div class="ovr" style="color:${valColor(ova)}">${A.target != null ? '<small title="' + esc(t('starNote')) + '">★</small>' : ''}${ova}</div>
-          <div class="gr">${GRADE_KEYS.map(k => `<div><span>${t(k)}</span>${gradeHTML(grades[k])}</div>`).join('')}</div>
-          <div class="meta">${r.P.Age} · ${r.height}cm<br>${r.weight}kg · ${raw.foot === 'Left' ? (LANG === 'es' ? 'I' : 'L') : (LANG === 'es' ? 'D' : 'R')}</div></div>
-        <div class="poss">${POS_ORDER.map(p => posTag(p, p === r.pos ? 'reg' : r.secondary.includes(p) ? '' : 'dim', true)).join('')}</div>
-        <div class="hint">${esc(t('posHint'))}${A.auto && A.auto.from ? ' · ' + esc(t('autoFrom', A.auto.from)) : ''}</div>
-        <div class="views">${VIEWS.map(v => `<button class="v${v[0] === st.view ? ' on' : ''}" data-act="view" data-v="${v[0]}">${t(v[1])}</button>`).join('')}</div>
-        ${A.warnings.includes('notLoggedIn') ? `<div class="warn">${t('warnLogin')}</div>` : ''}
-        ${view[2](A, st)}
-        <div class="cards">${r.cards.map(c => cardChip(c, { origins: cardOrigin(c, r, raw) })).join('') || `<span class="hint">${t('cardsNone')}</span>`}${r.dropped.map(c => cardChip(c, { dropped: true, why: t('droppedWhy') })).join('')}</div>
-        <div class="ctl">
-          ${hasCA ? `<label><input type="checkbox" data-act="auto" ${st.auto ? 'checked' : ''}>${t('auto')}</label>` : `<span>${t('noCA')}</span>`}
-          ${st.auto && hasCA ? `<span title="${esc(t('levelInfo', raw.ca, caToPes(raw.ca), CA_TO_PES_ERR))}">CA ${raw.ca} → ${A.target}</span><label>${t('levelBias')}<input type="number" min="-15" max="15" data-act="bias" value="${st.bias}"></label>`
-            : `<label>${t('factor')}<input type="range" min="${lo}" max="${hi}" data-act="g" value="${st.g}"><b>${st.g}</b></label>`}
-          <label>${t('mode')}<select data-act="mode">${['split', 'scale', 'uniform'].map(m => `<option value="${m}"${m === st.mode ? ' selected' : ''}>${esc(t('m_' + m))}</option>`).join('')}</select></label>
-          ${nMod ? `<button class="ib" data-act="resetadj">${t('resetAdj')} (${nMod})</button>` : ''}
-        </div>
-        <details${st.psdOpen ? ' open' : ''} data-act="psdtoggle"><summary>${t('psdToggle')}</summary>
-          <textarea spellcheck="false" data-act="psd" aria-label="PSD">${esc(st.psd != null ? st.psd : A.psd.replace(/\r\n/g, '\n'))}</textarea>
-          <div class="psdln"><button class="btn" data-act="copy">${t('copyPsd')}</button><button class="ib" data-act="reset">${t('resetPsd')}</button><span class="msg">${esc(st.msg)}</span></div>
-          ${notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</details>
-      </div></div>`;
+    const { r, grades } = A, eff = effRaw(), ova = r.ovaSame[r.pos], hasTarget = A.target != null, [lo, hi] = ADJUST_RANGE[st.mode];
+    const demonym = natLabel(eff.nationality), notes = r.notes.map(noteText).filter(Boolean);
+    const shirt = eff.shirtName != null ? eff.shirtName : shirtName(eff.name);
+    const ex = [['attAtt', 'aa'], ['defAtt', 'da'], ['wfAcc', 'wfa'], ['wfFreq', 'wff'], ['form', 'form'], ['injury', 'inj']]
+      .map(([l, k]) => dnum(t(l), k === 'inj' ? r.inj : extraVal(k), k, st.post[k] != null)).join('');
+    // Tarjetas: catálogo completo; elegidas = A.r.cards; sugeridas = A.r.suggested
+    const sel = new Set(r.cards), sug = new Set(r.suggested), m = new Set(eff.moves || []);
+    const capN = cardCap(r.pos, ova), capP = ova >= 90 ? 3 : 2, nP = r.cards.filter(c => c[0] === 'P').length;
+    const chip = c => cardChip(c, { on: sel.has(c), sug: sug.has(c), tip: sug.has(c) ? cardOrigin(c, r, eff).map(o => t('origin' + o[0].toUpperCase() + o.slice(1))).join(' · ') : '' });
+    const over = r.cards.length > capN || nP > capP;
+    sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}"><div class="body">
+      <div class="idrow">
+        <label>${t('nameL')}<input data-id="name" value="${esc(eff.name)}" size="18"></label>
+        <label>${t('shirtL')}<input data-id="shirtName" value="${esc(shirt)}" size="10" maxlength="15"></label>
+        <label>${t('natL')}<select data-id="nationality">${NAT_ROWS.map(([n, d]) => `<option value="${esc(n)}"${d === demonym ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <label>${t('age')}<input type="number" data-id="age" value="${r.P.Age}" min="15" max="50" style="width:46px"></label>
+        <label>${t('height')}<input type="number" data-id="heightCm" value="${r.height}" min="100" max="250" style="width:52px"></label>
+        <label>${t('weight')}<input type="number" data-id="weightKg" value="${r.weight}" min="30" max="150" style="width:50px"></label>
+        <label>${t('foot')}<select data-id="foot"><option value="Right"${eff.foot !== 'Left' ? ' selected' : ''}>${LANG === 'es' ? 'D' : 'R'}</option><option value="Left"${eff.foot === 'Left' ? ' selected' : ''}>${LANG === 'es' ? 'I' : 'L'}</option></select></label>
+        <span class="sp"></span>
+        <button class="ib" data-act="recapture" title="${esc(t('recaptureTip'))}">↻ ${t('recapture')}</button>
+        <button class="ib" data-act="lang">${t('lang')}</button><button class="ib" data-act="min">${st.min ? '▢' : '–'}</button></div>
+      ${A.warnings.includes('notLoggedIn') ? `<div class="warn" style="margin-top:6px">${t('warnLogin')}</div>` : ''}
+      <div class="main">
+        <div>${miniPitch(r)}<div class="hint" style="margin-top:4px">${esc(t('posHint'))}${A.auto && A.auto.from ? '<br>' + esc(t('autoFrom', A.auto.from)) : ''}</div></div>
+        <div class="rt">
+          <div class="top"><div class="ovr"><span class="big" style="font-size:28px;font-weight:800;font-style:italic;color:${valColor(ova)}">${hasTarget ? '<small>★</small>' : ''}${ova}</span>
+              ${hasTarget ? `<small title="${esc(t('ovaTargetTip'))}">${t('ovaTarget')}</small><input type="number" data-act="target" min="54" max="99" value="${A.target}" ${st.auto ? '' : 'disabled'} style="width:46px">` : ''}</div>
+            <div class="gr">${GRADE_KEYS.map(k => `<div><span>${t(k)}</span>${gradeHTML(grades[k])}</div>`).join('')}</div></div>
+          <div class="grid">${SKILL_ROWS.map(([l, k]) => skillRow(t(l), Math.round(r.o[k]), k, !!st.offsets[k])).join('')}</div>
+          <div class="oth">${ex}</div><div class="hint">${esc(t('dragHint'))}</div>
+        </div></div>
+      <div class="cardsec"><h4>${t('cardsAll')} <span>${esc(t('cardsHint'))}</span>${st.cards ? `<button class="ib" data-act="cardsreset">${t('cardsRestore')}</button>` : ''}${over ? `<span class="warnc">${esc(t('capOver', r.cards.length, capN, capP))}</span>` : ''}</h4>
+        <div class="cards">${CARD_P_LIST.map(chip).join('')}</div><div class="cards" style="margin-top:3px">${CARD_S_LIST.map(chip).join('')}</div></div>
+      <div class="ctl">
+        ${A.target != null || cap.ca != null ? `<label><input type="checkbox" data-act="auto" ${st.auto ? 'checked' : ''}>${t('auto')}${raw0.ca != null ? ' (CA ' + raw0.ca + ' → ' + A.target + ')' : ''}</label>` : `<span>${t('noCA')}</span>`}
+        ${!st.auto || A.target == null ? `<label>${t('factor')}<input type="range" min="${lo}" max="${hi}" data-act="g" value="${st.g}"><b>${st.g}</b></label>` : ''}
+        <label>${t('mode')}<select data-act="mode">${['split', 'scale', 'uniform'].map(x => `<option value="${x}"${x === st.mode ? ' selected' : ''}>${esc(t('m_' + x))}</option>`).join('')}</select></label>
+        <span class="sp"></span>${nEdits() ? `<button class="ib" data-act="resetadj">${t('resetAdj')} (${nEdits()})</button>` : ''}
+        <button class="btn" data-act="copy">${t('copyPsd')}</button><span class="msg">${esc(st.msg)}</span></div>
+      <details${st.psdOpen ? ' open' : ''} data-act="psdtoggle"><summary>${t('psdTitle')}</summary>
+        <textarea spellcheck="false" data-act="psd" aria-label="PSD">${esc(st.psd != null ? st.psd : A.psd.replace(/\r\n/g, '\n'))}</textarea>
+        <div class="psdln"><button class="ib" data-act="reset">${t('resetPsd')}</button></div>${notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</details>
+      <div class="cred">${t('credits')}</div></div></div>`;
     const b = sh.querySelector('.body'); if (b) b.scrollTop = keepScroll;
   }
 
-  // ---- Arrastre de habilidades / Skill dragging ----
-  // ES Arrastrar horizontalmente sobre la fila fija el valor objetivo (0–100 % de la barra); el ajuste es ±15 sobre el valor base.
-  // EN Dragging horizontally over a row sets the target value (0–100 % of the bar); adjustment is ±15 over the base value.
+  // ---- Arrastre / Dragging ----
+  // ES Habilidades: la posición horizontal sobre la barra fija el valor (1–99) y se guarda como offset (valor − base).
+  //    Números pequeños: 10 px = 1 paso. Doble clic = volver al valor propuesto.
+  // EN Abilities: horizontal position over the bar sets the value (1–99), stored as offset (value − base).
+  //    Small numbers: 10 px = 1 step. Double-click = back to the proposed value.
   let drag = null, raf = 0;
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; recompute(); render(); }); };
   function dragTo(x) {
-    const f = (x - drag.left) / drag.width, v = Math.max(1, Math.min(99, Math.round(f * 100)));
-    const off = Math.max(-15, Math.min(15, v - drag.base));
-    if (off) st.offsets[drag.k] = off; else delete st.offsets[drag.k];
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; recompute(); render(); });
+    if (drag.type === 'sk') {
+      const v = Math.max(1, Math.min(99, Math.round((x - drag.left) / drag.width * 100))), off = v - drag.base;
+      if (off) st.offsets[drag.k] = off; else delete st.offsets[drag.k];
+    } else {
+      const [lo, hi] = EXTRA_RANGE[drag.k], v = Math.max(lo, Math.min(hi, drag.v0 + Math.round((x - drag.x0) / 10)));
+      st.post[drag.k] = drag.k === 'inj' ? INJ[v] : v;
+    }
+    schedule();
   }
   sh.addEventListener('pointerdown', e => {
-    const row = e.target.closest('.sk'); if (!row || e.button !== 0) return;
-    const bar = row.querySelector('.bar').getBoundingClientRect(), k = row.dataset.k;
-    drag = { k, left: bar.left, width: bar.width, base: Math.round(A.r.o[k]) - (st.offsets[k] || 0) };
-    e.preventDefault(); dragTo(e.clientX);
+    if (e.button !== 0) return;
+    const row = e.target.closest('.sk'), dn = e.target.closest('.dn');
+    if (row) { const bar = row.querySelector('.bar').getBoundingClientRect(), k = row.dataset.k; drag = { type: 'sk', k, left: bar.left, width: bar.width, base: Math.round(A.r.o[k]) - (st.offsets[k] || 0) }; }
+    else if (dn) { const k = dn.dataset.ex; drag = { type: 'dn', k, x0: e.clientX, v0: extraVal(k) }; }
+    else return;
+    e.preventDefault(); if (drag.type === 'sk') dragTo(e.clientX);
     const move = ev => dragTo(ev.clientX), up = () => { drag = null; removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
     addEventListener('pointermove', move); addEventListener('pointerup', up);
   });
   sh.addEventListener('dblclick', e => {
-    const row = e.target.closest('.sk'); if (!row) return;
-    delete st.offsets[row.dataset.k]; recompute(); render();
+    const row = e.target.closest('.sk'), dn = e.target.closest('.dn');
+    if (row) delete st.offsets[row.dataset.k]; else if (dn) delete st.post[dn.dataset.ex]; else return;
+    recompute(); render();
   });
 
   sh.addEventListener('click', async e => {
-    const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+    const el = e.target.closest('[data-act]'); if (!el || el.disabled || el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'DETAILS') return;
     const act = el.dataset.act;
-    if (act === 'view') st.view = el.dataset.v;
-    else if (act === 'min') st.min = !st.min;
+    if (act === 'min') st.min = !st.min;
     else if (act === 'lang') setLang(LANG === 'es' ? 'en' : 'es');
+    else if (act === 'recapture') { cap = readPage(document) || cap; st = fresh(); recompute(); }
     else if (act === 'pos') {
       const p = el.dataset.p;
       if (e.shiftKey) {                          // secundaria / secondary
@@ -2868,7 +2863,9 @@ function createPanel(raw) {
       else { st.pos = p; st.secondary = null; }
       recompute();
     }
-    else if (act === 'resetadj') { st.offsets = {}; recompute(); }
+    else if (act === 'card') { const c = el.dataset.card, cur = A.r.cards.slice(), i = cur.indexOf(c); if (i >= 0) cur.splice(i, 1); else cur.push(c); cur.sort(); st.cards = cur; recompute(); }
+    else if (act === 'cardsreset') { st.cards = null; recompute(); }
+    else if (act === 'resetadj') { const keep = st.min; st = fresh(); st.min = keep; recompute(); }
     else if (act === 'reset') { st.psd = null; st.msg = ''; }
     else if (act === 'copy') {
       const ta = sh.querySelector('textarea'); const text = (ta ? ta.value : A.psd).replace(/\r?\n/g, '\r\n');
@@ -2879,11 +2876,19 @@ function createPanel(raw) {
   sh.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.act === 'psdtoggle') st.psdOpen = e.target.open; }, true);
   sh.addEventListener('input', e => { if (e.target.dataset.act === 'psd') st.psd = e.target.value; });
   sh.addEventListener('change', e => {
-    const a = e.target.dataset.act;
-    if (a === 'bias') st.bias = Math.max(-15, Math.min(15, parseInt(e.target.value, 10) || 0));
-    else if (a === 'auto') { st.auto = e.target.checked; st.g = A.g; }   // al pasar a manual conserva el factor calibrado / keeps the fitted factor
-    else if (a === 'g') st.g = +e.target.value;
-    else if (a === 'mode') { st.mode = e.target.value; const [lo, hi] = ADJUST_RANGE[st.mode]; st.g = Math.max(lo, Math.min(hi, st.g)); }
+    const d = e.target.dataset, v = e.target.value;
+    if (d.id) {
+      const num = x => parseInt(x, 10);
+      if (d.id === 'age') st.id.age = Math.max(15, Math.min(50, num(v) || 25));
+      else if (d.id === 'heightCm') st.id.heightCm = Math.max(100, Math.min(250, num(v) || 0));
+      else if (d.id === 'weightKg') st.id.weightKg = Math.max(30, Math.min(150, num(v) || 0));
+      else if (d.id === 'shirtName') { if (v.trim()) st.id.shirtName = v.toUpperCase().slice(0, 15); else delete st.id.shirtName; }
+      else st.id[d.id] = v;
+    }
+    else if (d.act === 'target') { const n = Math.max(54, Math.min(99, parseInt(v, 10) || 54)); st.target = (cap.ca != null && n === Math.max(PES_MIN_OVA, Math.min(99, caToPes(cap.ca)))) ? null : n; }
+    else if (d.act === 'auto') { st.auto = e.target.checked; st.g = A.g; }   // al pasar a manual conserva el factor calibrado / keeps the fitted factor
+    else if (d.act === 'g') st.g = +v;
+    else if (d.act === 'mode') { st.mode = v; const [lo, hi] = ADJUST_RANGE[st.mode]; st.g = Math.max(lo, Math.min(hi, st.g)); }
     else return;
     recompute(); render();
   });

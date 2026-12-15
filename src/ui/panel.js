@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
-// ES: Panel flotante compacto (Shadow DOM): todo en una vista, ajustes por arrastre, auto-ajuste por CA, PSD plegable.
-// EN: Compact floating panel (Shadow DOM): one view, drag adjustments, CA auto-adjust, collapsible PSD.
-
-// Icono propio: chapa de posición / Own icon: position tag.
-const LOGO = '<svg class="logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="10" fill="#14181f"/><rect x="6" y="14" width="52" height="24" rx="3" fill="#2a2f3a"/><rect x="6" y="14" width="7" height="24" fill="#91ce00"/><text x="35" y="31" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="14" fill="#fff">FM→PES</text><path d="M10 50h40m-8-7 8 7-8 7" fill="none" stroke="#1ac4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// ES: Panel compacto (Shadow DOM), sin encabezado ni pestañas. Todo lo que entra al PSD es editable;
+//     por defecto se usa todo lo propuesto por el script.
+// EN: Compact panel (Shadow DOM), no header or tabs. Everything that goes into the PSD is editable;
+//     by default everything proposed by the script is used.
 
 // ES Copia: GM_setClipboard con respaldo a navigator.clipboard. / EN Copy: GM_setClipboard with navigator.clipboard fallback.
 async function copyText(text) {
@@ -13,87 +12,125 @@ async function copyText(text) {
   return false;
 }
 
-function createPanel(raw) {
+// ES Números pequeños editables: clave -> [mín, máx, valor actual]. La lesión es A/B/C (índice 0–2).
+// EN Small editable numbers: key -> [min, max]. Injury is A/B/C (index 0–2).
+const EXTRA_RANGE = { aa: [1, 3], da: [1, 3], wfa: [1, 8], wff: [1, 8], form: [1, 8], inj: [0, 2] };
+const INJ = ['A', 'B', 'C'];
+const SKILL_ROWS = [
+  ['attack', 'Attack'], ['defence', 'Defence'], ['header', 'HeaderAccuracy'], ['dribbleAcc', 'DribbleAccuracy'],
+  ['spAcc', 'ShortPassAccuracy'], ['spSpd', 'ShortPassSpeed'], ['lpAcc', 'LongPassAccuracy'], ['lpSpd', 'LongPassSpeed'],
+  ['shot', 'ShotAccuracy'], ['placeKick', 'PlaceKicking'], ['swerve', 'Swerve'], ['ballCtl', 'BallControl'],
+  ['resp', 'Responsiveness'], ['explosive', 'ExplosivePower'], ['dribbleSpd', 'DribbleSpeed'], ['topSpeed', 'TopSpeed'],
+  ['balance', 'BodyBalance'], ['stamina', 'Stamina'], ['kickPow', 'KickingPower'], ['jump', 'Jump'],
+  ['tenacity', 'Tenacity'], ['teamwork', 'Teamwork'], ['gk', 'GoalKeepingSkill'],
+];
+
+function createPanel(raw0) {
   const host = document.createElement('div'); host.id = 'fm2pes-host';
   const sh = host.attachShadow({ mode: 'open' });
-  // ES Estado de la UI: pos fija la registrada (null = automática); offsets = ajustes por habilidad.
-  // EN UI state: pos fixes the registered position (null = automatic); offsets = per-ability adjustments.
-  const st = { view: 'skills', min: false, pos: null, secondary: null, bias: 0, auto: true, mode: 'split', g: 0, offsets: {}, psd: null, psdOpen: false, msg: '' };
-  let A;
+  let cap = raw0;                                    // captura actual de la ficha / current page capture
+  const fresh = () => ({ min: false, id: {}, pos: null, secondary: null, auto: true, mode: 'split', g: 0, target: null, offsets: {}, post: {}, cards: null, psd: null, psdOpen: false, msg: '' });
+  let st = fresh(), A;
+  // ES Ficha efectiva = captura + ediciones de identidad. EN Effective page = capture + identity edits.
+  const effRaw = () => ({ ...cap, ...st.id });
   const recompute = () => {
-    A = analyze(raw, { pos: st.pos || undefined, secondary: st.secondary || undefined, bias: st.bias, auto: st.auto, mode: st.mode, g: st.g, offsets: st.offsets });
+    A = analyze(effRaw(), { pos: st.pos || undefined, secondary: st.secondary || undefined, auto: st.auto, mode: st.mode, g: st.g, target: st.target, offsets: st.offsets, post: st.post, cards: st.cards || undefined });
     st.psd = null;
   };
   recompute();
 
-  function noteText(n) {
-    if (n.k === 'gk') return t('n_gk', n.f, n.v); if (n.k === 'dyn') return t('n_dyn', n.f);
-    if (n.k === 'height') return t('n_height', n.v); if (n.k === 'weight') return t('n_weight', n.v); return '';
-  }
+  const nEdits = () => Object.keys(st.offsets).length + Object.keys(st.post).length + Object.keys(st.id).length + (st.cards ? 1 : 0) + (st.pos ? 1 : 0) + (st.target != null ? 1 : 0);
+  const noteText = n => n.k === 'gk' ? t('n_gk', n.f, n.v) : n.k === 'dyn' ? t('n_dyn', n.f) : n.k === 'height' ? t('n_height', n.v) : n.k === 'weight' ? t('n_weight', n.v) : '';
+  const extraVal = k => k === 'aa' ? A.r.o.AttackAwareness : k === 'da' ? A.r.o.DefenceAwareness : k === 'wfa' ? A.r.o.WeakFootAccuracy : k === 'wff' ? A.r.o.WeakFootFrequency : k === 'form' ? A.r.form : INJ.indexOf(A.r.inj);
 
   function render() {
     const keepScroll = (sh.querySelector('.body') || {}).scrollTop || 0;
-    const { r, grades } = A, ova = r.ovaSame[r.pos], hasCA = raw.ca != null;
-    const [lo, hi] = ADJUST_RANGE[st.mode], nMod = Object.keys(st.offsets).length;
-    const notes = r.notes.map(noteText).filter(Boolean);
-    const view = VIEWS.find(v => v[0] === st.view);
-    sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}">
-      <header>${LOGO}<div class="ttl">${esc(raw.name)}<small>${esc(raw.club || '')}</small></div>
-        <button class="ib" data-act="lang">${t('lang')}</button><button class="ib" data-act="min" title="${esc(t('minimize'))}">${st.min ? '▢' : '–'}</button></header>
-      <div class="body">
-        <div class="top"><div class="ovr" style="color:${valColor(ova)}">${A.target != null ? '<small title="' + esc(t('starNote')) + '">★</small>' : ''}${ova}</div>
-          <div class="gr">${GRADE_KEYS.map(k => `<div><span>${t(k)}</span>${gradeHTML(grades[k])}</div>`).join('')}</div>
-          <div class="meta">${r.P.Age} · ${r.height}cm<br>${r.weight}kg · ${raw.foot === 'Left' ? (LANG === 'es' ? 'I' : 'L') : (LANG === 'es' ? 'D' : 'R')}</div></div>
-        <div class="poss">${POS_ORDER.map(p => posTag(p, p === r.pos ? 'reg' : r.secondary.includes(p) ? '' : 'dim', true)).join('')}</div>
-        <div class="hint">${esc(t('posHint'))}${A.auto && A.auto.from ? ' · ' + esc(t('autoFrom', A.auto.from)) : ''}</div>
-        <div class="views">${VIEWS.map(v => `<button class="v${v[0] === st.view ? ' on' : ''}" data-act="view" data-v="${v[0]}">${t(v[1])}</button>`).join('')}</div>
-        ${A.warnings.includes('notLoggedIn') ? `<div class="warn">${t('warnLogin')}</div>` : ''}
-        ${view[2](A, st)}
-        <div class="cards">${r.cards.map(c => cardChip(c, { origins: cardOrigin(c, r, raw) })).join('') || `<span class="hint">${t('cardsNone')}</span>`}${r.dropped.map(c => cardChip(c, { dropped: true, why: t('droppedWhy') })).join('')}</div>
-        <div class="ctl">
-          ${hasCA ? `<label><input type="checkbox" data-act="auto" ${st.auto ? 'checked' : ''}>${t('auto')}</label>` : `<span>${t('noCA')}</span>`}
-          ${st.auto && hasCA ? `<span title="${esc(t('levelInfo', raw.ca, caToPes(raw.ca), CA_TO_PES_ERR))}">CA ${raw.ca} → ${A.target}</span><label>${t('levelBias')}<input type="number" min="-15" max="15" data-act="bias" value="${st.bias}"></label>`
-            : `<label>${t('factor')}<input type="range" min="${lo}" max="${hi}" data-act="g" value="${st.g}"><b>${st.g}</b></label>`}
-          <label>${t('mode')}<select data-act="mode">${['split', 'scale', 'uniform'].map(m => `<option value="${m}"${m === st.mode ? ' selected' : ''}>${esc(t('m_' + m))}</option>`).join('')}</select></label>
-          ${nMod ? `<button class="ib" data-act="resetadj">${t('resetAdj')} (${nMod})</button>` : ''}
-        </div>
-        <details${st.psdOpen ? ' open' : ''} data-act="psdtoggle"><summary>${t('psdToggle')}</summary>
-          <textarea spellcheck="false" data-act="psd" aria-label="PSD">${esc(st.psd != null ? st.psd : A.psd.replace(/\r\n/g, '\n'))}</textarea>
-          <div class="psdln"><button class="btn" data-act="copy">${t('copyPsd')}</button><button class="ib" data-act="reset">${t('resetPsd')}</button><span class="msg">${esc(st.msg)}</span></div>
-          ${notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</details>
-      </div></div>`;
+    const { r, grades } = A, eff = effRaw(), ova = r.ovaSame[r.pos], hasTarget = A.target != null, [lo, hi] = ADJUST_RANGE[st.mode];
+    const demonym = natLabel(eff.nationality), notes = r.notes.map(noteText).filter(Boolean);
+    const shirt = eff.shirtName != null ? eff.shirtName : shirtName(eff.name);
+    const ex = [['attAtt', 'aa'], ['defAtt', 'da'], ['wfAcc', 'wfa'], ['wfFreq', 'wff'], ['form', 'form'], ['injury', 'inj']]
+      .map(([l, k]) => dnum(t(l), k === 'inj' ? r.inj : extraVal(k), k, st.post[k] != null)).join('');
+    // Tarjetas: catálogo completo; elegidas = A.r.cards; sugeridas = A.r.suggested
+    const sel = new Set(r.cards), sug = new Set(r.suggested), m = new Set(eff.moves || []);
+    const capN = cardCap(r.pos, ova), capP = ova >= 90 ? 3 : 2, nP = r.cards.filter(c => c[0] === 'P').length;
+    const chip = c => cardChip(c, { on: sel.has(c), sug: sug.has(c), tip: sug.has(c) ? cardOrigin(c, r, eff).map(o => t('origin' + o[0].toUpperCase() + o.slice(1))).join(' · ') : '' });
+    const over = r.cards.length > capN || nP > capP;
+    sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}"><div class="body">
+      <div class="idrow">
+        <label>${t('nameL')}<input data-id="name" value="${esc(eff.name)}" size="18"></label>
+        <label>${t('shirtL')}<input data-id="shirtName" value="${esc(shirt)}" size="10" maxlength="15"></label>
+        <label>${t('natL')}<select data-id="nationality">${NAT_ROWS.map(([n, d]) => `<option value="${esc(n)}"${d === demonym ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <label>${t('age')}<input type="number" data-id="age" value="${r.P.Age}" min="15" max="50" style="width:46px"></label>
+        <label>${t('height')}<input type="number" data-id="heightCm" value="${r.height}" min="100" max="250" style="width:52px"></label>
+        <label>${t('weight')}<input type="number" data-id="weightKg" value="${r.weight}" min="30" max="150" style="width:50px"></label>
+        <label>${t('foot')}<select data-id="foot"><option value="Right"${eff.foot !== 'Left' ? ' selected' : ''}>${LANG === 'es' ? 'D' : 'R'}</option><option value="Left"${eff.foot === 'Left' ? ' selected' : ''}>${LANG === 'es' ? 'I' : 'L'}</option></select></label>
+        <span class="sp"></span>
+        <button class="ib" data-act="recapture" title="${esc(t('recaptureTip'))}">↻ ${t('recapture')}</button>
+        <button class="ib" data-act="lang">${t('lang')}</button><button class="ib" data-act="min">${st.min ? '▢' : '–'}</button></div>
+      ${A.warnings.includes('notLoggedIn') ? `<div class="warn" style="margin-top:6px">${t('warnLogin')}</div>` : ''}
+      <div class="main">
+        <div>${miniPitch(r)}<div class="hint" style="margin-top:4px">${esc(t('posHint'))}${A.auto && A.auto.from ? '<br>' + esc(t('autoFrom', A.auto.from)) : ''}</div></div>
+        <div class="rt">
+          <div class="top"><div class="ovr"><span class="big" style="font-size:28px;font-weight:800;font-style:italic;color:${valColor(ova)}">${hasTarget ? '<small>★</small>' : ''}${ova}</span>
+              ${hasTarget ? `<small title="${esc(t('ovaTargetTip'))}">${t('ovaTarget')}</small><input type="number" data-act="target" min="54" max="99" value="${A.target}" ${st.auto ? '' : 'disabled'} style="width:46px">` : ''}</div>
+            <div class="gr">${GRADE_KEYS.map(k => `<div><span>${t(k)}</span>${gradeHTML(grades[k])}</div>`).join('')}</div></div>
+          <div class="grid">${SKILL_ROWS.map(([l, k]) => skillRow(t(l), Math.round(r.o[k]), k, !!st.offsets[k])).join('')}</div>
+          <div class="oth">${ex}</div><div class="hint">${esc(t('dragHint'))}</div>
+        </div></div>
+      <div class="cardsec"><h4>${t('cardsAll')} <span>${esc(t('cardsHint'))}</span>${st.cards ? `<button class="ib" data-act="cardsreset">${t('cardsRestore')}</button>` : ''}${over ? `<span class="warnc">${esc(t('capOver', r.cards.length, capN, capP))}</span>` : ''}</h4>
+        <div class="cards">${CARD_P_LIST.map(chip).join('')}</div><div class="cards" style="margin-top:3px">${CARD_S_LIST.map(chip).join('')}</div></div>
+      <div class="ctl">
+        ${A.target != null || cap.ca != null ? `<label><input type="checkbox" data-act="auto" ${st.auto ? 'checked' : ''}>${t('auto')}${raw0.ca != null ? ' (CA ' + raw0.ca + ' → ' + A.target + ')' : ''}</label>` : `<span>${t('noCA')}</span>`}
+        ${!st.auto || A.target == null ? `<label>${t('factor')}<input type="range" min="${lo}" max="${hi}" data-act="g" value="${st.g}"><b>${st.g}</b></label>` : ''}
+        <label>${t('mode')}<select data-act="mode">${['split', 'scale', 'uniform'].map(x => `<option value="${x}"${x === st.mode ? ' selected' : ''}>${esc(t('m_' + x))}</option>`).join('')}</select></label>
+        <span class="sp"></span>${nEdits() ? `<button class="ib" data-act="resetadj">${t('resetAdj')} (${nEdits()})</button>` : ''}
+        <button class="btn" data-act="copy">${t('copyPsd')}</button><span class="msg">${esc(st.msg)}</span></div>
+      <details${st.psdOpen ? ' open' : ''} data-act="psdtoggle"><summary>${t('psdTitle')}</summary>
+        <textarea spellcheck="false" data-act="psd" aria-label="PSD">${esc(st.psd != null ? st.psd : A.psd.replace(/\r\n/g, '\n'))}</textarea>
+        <div class="psdln"><button class="ib" data-act="reset">${t('resetPsd')}</button></div>${notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</details>
+      <div class="cred">${t('credits')}</div></div></div>`;
     const b = sh.querySelector('.body'); if (b) b.scrollTop = keepScroll;
   }
 
-  // ---- Arrastre de habilidades / Skill dragging ----
-  // ES Arrastrar horizontalmente sobre la fila fija el valor objetivo (0–100 % de la barra); el ajuste es ±15 sobre el valor base.
-  // EN Dragging horizontally over a row sets the target value (0–100 % of the bar); adjustment is ±15 over the base value.
+  // ---- Arrastre / Dragging ----
+  // ES Habilidades: la posición horizontal sobre la barra fija el valor (1–99) y se guarda como offset (valor − base).
+  //    Números pequeños: 10 px = 1 paso. Doble clic = volver al valor propuesto.
+  // EN Abilities: horizontal position over the bar sets the value (1–99), stored as offset (value − base).
+  //    Small numbers: 10 px = 1 step. Double-click = back to the proposed value.
   let drag = null, raf = 0;
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; recompute(); render(); }); };
   function dragTo(x) {
-    const f = (x - drag.left) / drag.width, v = Math.max(1, Math.min(99, Math.round(f * 100)));
-    const off = Math.max(-15, Math.min(15, v - drag.base));
-    if (off) st.offsets[drag.k] = off; else delete st.offsets[drag.k];
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; recompute(); render(); });
+    if (drag.type === 'sk') {
+      const v = Math.max(1, Math.min(99, Math.round((x - drag.left) / drag.width * 100))), off = v - drag.base;
+      if (off) st.offsets[drag.k] = off; else delete st.offsets[drag.k];
+    } else {
+      const [lo, hi] = EXTRA_RANGE[drag.k], v = Math.max(lo, Math.min(hi, drag.v0 + Math.round((x - drag.x0) / 10)));
+      st.post[drag.k] = drag.k === 'inj' ? INJ[v] : v;
+    }
+    schedule();
   }
   sh.addEventListener('pointerdown', e => {
-    const row = e.target.closest('.sk'); if (!row || e.button !== 0) return;
-    const bar = row.querySelector('.bar').getBoundingClientRect(), k = row.dataset.k;
-    drag = { k, left: bar.left, width: bar.width, base: Math.round(A.r.o[k]) - (st.offsets[k] || 0) };
-    e.preventDefault(); dragTo(e.clientX);
+    if (e.button !== 0) return;
+    const row = e.target.closest('.sk'), dn = e.target.closest('.dn');
+    if (row) { const bar = row.querySelector('.bar').getBoundingClientRect(), k = row.dataset.k; drag = { type: 'sk', k, left: bar.left, width: bar.width, base: Math.round(A.r.o[k]) - (st.offsets[k] || 0) }; }
+    else if (dn) { const k = dn.dataset.ex; drag = { type: 'dn', k, x0: e.clientX, v0: extraVal(k) }; }
+    else return;
+    e.preventDefault(); if (drag.type === 'sk') dragTo(e.clientX);
     const move = ev => dragTo(ev.clientX), up = () => { drag = null; removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
     addEventListener('pointermove', move); addEventListener('pointerup', up);
   });
   sh.addEventListener('dblclick', e => {
-    const row = e.target.closest('.sk'); if (!row) return;
-    delete st.offsets[row.dataset.k]; recompute(); render();
+    const row = e.target.closest('.sk'), dn = e.target.closest('.dn');
+    if (row) delete st.offsets[row.dataset.k]; else if (dn) delete st.post[dn.dataset.ex]; else return;
+    recompute(); render();
   });
 
   sh.addEventListener('click', async e => {
-    const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+    const el = e.target.closest('[data-act]'); if (!el || el.disabled || el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'DETAILS') return;
     const act = el.dataset.act;
-    if (act === 'view') st.view = el.dataset.v;
-    else if (act === 'min') st.min = !st.min;
+    if (act === 'min') st.min = !st.min;
     else if (act === 'lang') setLang(LANG === 'es' ? 'en' : 'es');
+    else if (act === 'recapture') { cap = readPage(document) || cap; st = fresh(); recompute(); }
     else if (act === 'pos') {
       const p = el.dataset.p;
       if (e.shiftKey) {                          // secundaria / secondary
@@ -104,7 +141,9 @@ function createPanel(raw) {
       else { st.pos = p; st.secondary = null; }
       recompute();
     }
-    else if (act === 'resetadj') { st.offsets = {}; recompute(); }
+    else if (act === 'card') { const c = el.dataset.card, cur = A.r.cards.slice(), i = cur.indexOf(c); if (i >= 0) cur.splice(i, 1); else cur.push(c); cur.sort(); st.cards = cur; recompute(); }
+    else if (act === 'cardsreset') { st.cards = null; recompute(); }
+    else if (act === 'resetadj') { const keep = st.min; st = fresh(); st.min = keep; recompute(); }
     else if (act === 'reset') { st.psd = null; st.msg = ''; }
     else if (act === 'copy') {
       const ta = sh.querySelector('textarea'); const text = (ta ? ta.value : A.psd).replace(/\r?\n/g, '\r\n');
@@ -115,11 +154,19 @@ function createPanel(raw) {
   sh.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.act === 'psdtoggle') st.psdOpen = e.target.open; }, true);
   sh.addEventListener('input', e => { if (e.target.dataset.act === 'psd') st.psd = e.target.value; });
   sh.addEventListener('change', e => {
-    const a = e.target.dataset.act;
-    if (a === 'bias') st.bias = Math.max(-15, Math.min(15, parseInt(e.target.value, 10) || 0));
-    else if (a === 'auto') { st.auto = e.target.checked; st.g = A.g; }   // al pasar a manual conserva el factor calibrado / keeps the fitted factor
-    else if (a === 'g') st.g = +e.target.value;
-    else if (a === 'mode') { st.mode = e.target.value; const [lo, hi] = ADJUST_RANGE[st.mode]; st.g = Math.max(lo, Math.min(hi, st.g)); }
+    const d = e.target.dataset, v = e.target.value;
+    if (d.id) {
+      const num = x => parseInt(x, 10);
+      if (d.id === 'age') st.id.age = Math.max(15, Math.min(50, num(v) || 25));
+      else if (d.id === 'heightCm') st.id.heightCm = Math.max(100, Math.min(250, num(v) || 0));
+      else if (d.id === 'weightKg') st.id.weightKg = Math.max(30, Math.min(150, num(v) || 0));
+      else if (d.id === 'shirtName') { if (v.trim()) st.id.shirtName = v.toUpperCase().slice(0, 15); else delete st.id.shirtName; }
+      else st.id[d.id] = v;
+    }
+    else if (d.act === 'target') { const n = Math.max(54, Math.min(99, parseInt(v, 10) || 54)); st.target = (cap.ca != null && n === Math.max(PES_MIN_OVA, Math.min(99, caToPes(cap.ca)))) ? null : n; }
+    else if (d.act === 'auto') { st.auto = e.target.checked; st.g = A.g; }   // al pasar a manual conserva el factor calibrado / keeps the fitted factor
+    else if (d.act === 'g') st.g = +v;
+    else if (d.act === 'mode') { st.mode = v; const [lo, hi] = ADJUST_RANGE[st.mode]; st.g = Math.max(lo, Math.min(hi, st.g)); }
     else return;
     recompute(); render();
   });

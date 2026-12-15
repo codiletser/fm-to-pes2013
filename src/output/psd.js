@@ -8,7 +8,7 @@ const PSD_LABEL = {Attack:'Attack',Defence:'Defence',BodyBalance:'Body Balance',
 function toPSD(raw,r){
   const L=[];
   L.push('Name: '+raw.name);
-  L.push('Shirtname: '+shirtName(raw.name));
+  L.push('Shirtname: '+(raw.shirtName!=null?raw.shirtName:shirtName(raw.name)));   // raw.shirtName = edición manual / manual edit
   L.push('Nationality: '+natLabel(raw.nationality));
   L.push('Age: '+r.P.Age);
   L.push('Foot: '+(raw.foot==='Left'?'L':'R'));

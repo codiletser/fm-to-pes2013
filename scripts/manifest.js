@@ -29,7 +29,6 @@ const UI = [
   'src/ui/i18n.js',
   'src/ui/theme.css.js',
   'src/ui/components.js',
-  'src/ui/pages.js',
   'src/ui/panel.js',
   'src/main.js',
 ];
@@ -39,7 +38,7 @@ const CORE_EXPORTS = [
   'toInt32', 'roundTo', 'addSteps', 'convertFM', 'ovaByPos', 'deriveRatings', 'buildFM',
   'computePlayer', 'autoRegistered', 'findFactor', 'caToPes', 'pickCards', 'cardCap', 'toPSD',
   'readPage', 'shirtName', 'natLabel', 'computeGrades', 'rvOf', 'analyze', 'POS14', 'ABILITY_KEYS',
-  'PSD_LABEL', 'PES_MIN_OVA', 'CA_TO_PES_ERR', 'ZONE', 'SIDE',
+  'PSD_LABEL', 'CARD_P_LIST', 'CARD_S_LIST', 'NAT_ROWS', 'MOVE_RULES', 'STAT_RULES', 'PES_MIN_OVA', 'CA_TO_PES_ERR', 'ZONE', 'SIDE',
 ];
 
 module.exports = { CORE, UI, CORE_EXPORTS };

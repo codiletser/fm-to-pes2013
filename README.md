@@ -21,8 +21,8 @@ A userscript that, on a **FMInside** player page, converts the Football Manager 
 ### Manual
 1. **Requirements:** a userscript extension and a FMInside account **signed in** (hidden attributes, preferred moves and injury proneness are only shown to signed-in users).
 2. **Open a player page** on `fminside.net/players/…`. A dark panel appears bottom-right.
-3. **Read the panel** (one compact view): top = overall rating (★ = adjusted to CA), the four letters **Technique / Speed / Physical / Mentality** (E→A), age/height/weight/foot. Below, the 14 position tags: **click** = registered, **Shift+click** = secondary (click the registered one again to go back to automatic). Views: **Skills** (bars: white, **75–79 yellow-green**, **80+ amber**), **Pitch**, **Progress**. Suggested cards: **P gold / S green** (hover = origin; struck-through = dropped by the OVA/position cap).
-4. **Adjust:** **drag a skill bar** to change it (±15, ● marks it, double-click resets, *Reset adjustments* clears all). **Auto** fits the rating to `caToPes(CA)` (+ **OVA bias**); untick it for a manual **Factor**. **Mode**: `split` (physicals untouched) / `scale` / `uniform`.
+3. **Read the panel** (single compact view, no tabs): the **mini stadium** shows the OVA of all 14 positions — registered highlighted, secondaries lit, the rest dimmed; **click** = registered (click it again = back to automatic), **Shift+click** = secondary. Next to it: overall rating, the four letters **Technique / Speed / Physical / Mentality** (E→A) and the 23 skills (white, **75–79 yellow-green**, **80+ amber**). All cards are listed: **chosen** are filled, the ones suggested by the script carry a • (hover = origin: editor style · FM tendency · ability rule).
+4. **Edit everything that goes into the PSD:** name, shirt name, nation, age, height, weight, foot; **drag any skill bar** (1–99) or small value (awareness, weak foot, form, injury); double-click = back to the proposed value; click cards to choose them (a hint shows when you exceed the suggested cap). **Auto** (on by default) fits the rating to the **target OVA** (default `caToPes(CA)`, editable); untick for a manual **Factor**; **Mode** `split` / `scale` / `uniform`. **↻ Reset capture** re-reads the page and discards every edit.
 5. **Copy PSD**: the text box is editable; the button copies it (CRLF line breaks).
 6. **Paste into PES 2013 Editor** (player editing → paste the PSD text).
 7. **Troubleshooting:** *no hidden attributes* → sign in to FMInside; *shirt name* → capped at 15 chars by the editor; *nationality not recognised* → becomes `Free Nationality`; *cards dropped by cap* → see tab 5.
@@ -31,6 +31,7 @@ A userscript that, on a **FMInside** player page, converts the Football Manager 
 Wild's editor engine (**unchanged results**) + our level adjustment, automatic position, cards and caps. See [`docs/formulas.md`](docs/formulas.md) and [`docs/cards.md`](docs/cards.md).
 
 ### Limitations · Roadmap
+- The panel's credits are shown at its bottom.
 - Physical-state letter is an **uncalibrated proposal**; letter colours are a proposal.
 - Only Spanish names verified from screenshots are used for positions; card names fall back to the editor's English except `P03`/`S14`.
 - PES pages 2/9, 8/9, 9/9 are not reproduced.
@@ -38,7 +39,7 @@ Wild's editor engine (**unchanged results**) + our level adjustment, automatic p
 
 ### Development
 ```
-npm test          # 73 tests, PSD byte-identical to club-pes2013 v0.1.0
+npm test          # 80 tests, PSD byte-identical to club-pes2013 v0.1.0
 npm run build     # -> dist/fm-to-pes2013.user.js
 node scripts/serve.js   # mock FMInside pages at http://localhost:5173
 ```
@@ -64,8 +65,8 @@ Userscript que, en la ficha de un jugador de **FMInside**, convierte los atribut
 ### Manual
 1. **Requisitos:** extensión de userscripts y cuenta de FMInside **con sesión iniciada** (los atributos ocultos, las tendencias y la propensión a lesiones solo se ven con sesión).
 2. **Abre la ficha** en `fminside.net/players/…`: aparece un panel oscuro abajo a la derecha.
-3. **Lee el panel** (una sola vista compacta): arriba la valoración (★ = ajustada al CA), las cuatro letras **Técnica / Velocidad / Estado físico / Entereza** (E→A) y edad/altura/peso/pie. Debajo, las 14 chapas de posición: **clic** = registrada, **Mayús+clic** = secundaria (clic en la registrada vuelve a automática). Vistas: **Habilidades** (barras: blanco, **75–79 amarillo-verdoso**, **80+ ámbar**), **Cancha**, **Progreso**. Tarjetas sugeridas: **P dorado / S verde** (tooltip = origen; tachadas = descartadas por el tope por OVA/posición).
-4. **Ajusta:** **arrastra una barra** para cambiarla (±15, ● la marca, doble clic restablece, *Restablecer ajustes* limpia todo). **Auto** lleva la valoración a `caToPes(CA)` (+ **sesgo de OVA**); desmárcalo para un **Factor** manual. **Modo**: `split` (físicas intactas) / `scale` / `uniform`.
+3. **Lee el panel** (una sola vista compacta, sin pestañas): el **mini estadio** muestra el OVA de las 14 posiciones — registrada resaltada, secundarias encendidas, el resto atenuado; **clic** = registrada (otro clic = vuelve a automática), **Mayús+clic** = secundaria. A su lado: valoración, las cuatro letras **Técnica / Velocidad / Estado físico / Entereza** (E→A) y las 23 habilidades (blanco, **75–79 amarillo-verdoso**, **80+ ámbar**). Se listan todas las tarjetas: las **elegidas** van rellenas y las sugeridas por el script llevan • (tooltip = origen: estilo del editor · tendencia FM · regla por habilidades).
+4. **Edita todo lo que entra al PSD:** nombre, camiseta, nación, edad, altura, peso, pie; **arrastra cualquier barra** (1–99) o valor pequeño (awareness, pie débil, forma, lesión); doble clic = vuelve al propuesto; clic en las tarjetas para elegirlas (avisa si pasas el tope sugerido). **Auto** (activo por defecto) lleva la valoración al **OVA objetivo** (por defecto `caToPes(CA)`, editable); desmárcalo para un **Factor** manual; **Modo** `split` / `scale` / `uniform`. **↻ Reiniciar captura** vuelve a leer la ficha y descarta todas las ediciones.
 5. **Copiar PSD**: el cuadro es editable; el botón copia el texto (saltos CRLF).
 6. **Pega en el PES 2013 Editor** (edición de jugador → pegar el PSD).
 7. **Problemas:** *sin atributos ocultos* → inicia sesión en FMInside; *nombre de camiseta* → máx. 15 caracteres; *nacionalidad no reconocida* → `Free Nationality`; *tarjetas descartadas* → pestaña 5.
@@ -81,7 +82,7 @@ Motor del editor de Wild (**resultados sin tocar**) + nuestro ajuste de nivel, p
 
 ### Desarrollo
 ```
-npm test          # 73 pruebas, PSD idéntico byte a byte a club-pes2013 v0.1.0
+npm test          # 80 pruebas, PSD idéntico byte a byte a club-pes2013 v0.1.0
 npm run build     # -> dist/fm-to-pes2013.user.js
 node scripts/serve.js   # fichas FMInside simuladas en http://localhost:5173
 ```
