@@ -51,10 +51,10 @@ const CARD_INFO = {
   S20: ['Improves technique and accuracy on the double touch.', 'Mejora la técnica y la precisión al hacer el doble toque.', null],
   S21: ['Improves technique and accuracy on the self-pass.', 'Mejora la técnica y la precisión al hacer el autopase.', null],
   S22: ['Improves technique and accuracy when executing a sombrero.', 'Mejora la técnica y precisión al ejecutar un sombrero.', null],
-  S23: ['Pulls the ball back with the inside of the foot (180° drag).', 'Arrastra el balón hacia atrás con el interior del pie (giro de 180°).', null],
-  S24: ['More effective lunging tackles.', 'Entradas con deslizamiento más efectivas.', null],
-  S25: ['Sometimes dives to block with a header.', 'A veces se lanza a cabecear para bloquear.', null],
-  S26: ['Goalkeeper throws travel farther.', 'Los saques con la mano del portero llegan más lejos.', ['GK']],
+  S23: ['The player uses the inside of the foot for very technical dribbles.', 'El jugador usa el interior del pie para hacer regates muy técnicos.', null],
+  S24: ['Improves the effectiveness of hard (lunging) tackles.', 'Mejora la eficacia de las entradas fuertes.', null],
+  S25: ['The player will sometimes try to cut the ball out in an unusual way.', 'El jugador a veces intentará cortar el balón de una forma poco usual.', null],
+  S26: ['Increases the reach of goal kicks.', 'Aumenta el alcance de los saques de portería.', ['GK']],
 };
 
 // ES ¿Está disponible la tarjeta en la posición? Las P según su lista; S26 solo portero; el portero solo puede llevar S26 (regla de pickCards).

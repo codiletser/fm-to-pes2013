@@ -14,6 +14,7 @@ async function copyText(text) {
 
 // ES Números pequeños editables: clave -> [mín, máx, valor actual]. La lesión es A/B/C (índice 0–2).
 // EN Small editable numbers: key -> [min, max]. Injury is A/B/C (index 0–2).
+const MAX_CARDS = 11; // ES Límite duro del editor (11 casillas). EN Editor hard limit (11 slots).
 const EXTRA_RANGE = { aa: [1, 3], da: [1, 3], wfa: [1, 8], wff: [1, 8], form: [1, 8], inj: [0, 2] };
 const INJ = ['A', 'B', 'C'];
 const SKILL_ROWS = [
@@ -78,7 +79,7 @@ function createPanel(raw0) {
           <div class="grid">${SKILL_ROWS.map(([l, k]) => skillRow(t(l), Math.round(r.o[k]), k, !!st.offsets[k])).join('')}</div>
           <div class="oth">${ex}</div><div class="hint">${esc(t('dragHint'))}</div>
         </div></div>
-      <div class="cardsec"><h4>${t('cardsAll')} <span>${esc(t('cardsHint'))}</span>${st.cards ? `<button class="ib" data-act="cardsreset">${t('cardsRestore')}</button>` : ''}${over ? `<span class="warnc">${esc(t('capOver', r.cards.length, capN, capP))}</span>` : ''}</h4>
+      <div class="cardsec"><h4>${t('cardsAll')} <b>${r.cards.length}/${MAX_CARDS}</b> <span>${esc(t('cardsHint'))}</span>${st.cards ? `<button class="ib" data-act="cardsreset">${t('cardsRestore')}</button>` : ''}${over ? `<span class="warnc">${esc(t('capOver', r.cards.length, capN, capP))}</span>` : ''}</h4>
         <div class="sub">${esc(t('availableIn', posName(r.pos)))}</div><div class="cards">${okCards.map(chip).join('')}</div>${otherCards.length ? `<div class="sub">${esc(t('otherCards'))}</div><div class="cards">${otherCards.map(chip).join('')}</div>` : ''}</div>
       <div class="ctl">
         ${A.target != null || cap.ca != null ? `<label><input type="checkbox" data-act="auto" ${st.auto ? 'checked' : ''}>${t('auto')}${raw0.ca != null ? ' (CA ' + raw0.ca + ' → ' + A.target + ')' : ''}</label>` : `<span>${t('noCA')}</span>`}
@@ -142,7 +143,7 @@ function createPanel(raw0) {
       else { st.pos = p; st.secondary = null; }
       recompute();
     }
-    else if (act === 'card') { const c = el.dataset.card, cur = A.r.cards.slice(), i = cur.indexOf(c); if (i >= 0) cur.splice(i, 1); else cur.push(c); cur.sort(); st.cards = cur; recompute(); }
+    else if (act === 'card') { const c = el.dataset.card, cur = A.r.cards.slice(), i = cur.indexOf(c); if (i >= 0) cur.splice(i, 1); else if (cur.length >= MAX_CARDS) { st.msg = t('maxCards', MAX_CARDS); render(); return; } else cur.push(c); st.msg = ''; cur.sort(); st.cards = cur; recompute(); }
     else if (act === 'cardsreset') { st.cards = null; recompute(); }
     else if (act === 'resetadj') { const keep = st.min; st = fresh(); st.min = keep; recompute(); }
     else if (act === 'reset') { st.psd = null; st.msg = ''; }

@@ -2428,10 +2428,10 @@ const CARD_INFO = {
   S20: ['Improves technique and accuracy on the double touch.', 'Mejora la técnica y la precisión al hacer el doble toque.', null],
   S21: ['Improves technique and accuracy on the self-pass.', 'Mejora la técnica y la precisión al hacer el autopase.', null],
   S22: ['Improves technique and accuracy when executing a sombrero.', 'Mejora la técnica y precisión al ejecutar un sombrero.', null],
-  S23: ['Pulls the ball back with the inside of the foot (180° drag).', 'Arrastra el balón hacia atrás con el interior del pie (giro de 180°).', null],
-  S24: ['More effective lunging tackles.', 'Entradas con deslizamiento más efectivas.', null],
-  S25: ['Sometimes dives to block with a header.', 'A veces se lanza a cabecear para bloquear.', null],
-  S26: ['Goalkeeper throws travel farther.', 'Los saques con la mano del portero llegan más lejos.', ['GK']],
+  S23: ['The player uses the inside of the foot for very technical dribbles.', 'El jugador usa el interior del pie para hacer regates muy técnicos.', null],
+  S24: ['Improves the effectiveness of hard (lunging) tackles.', 'Mejora la eficacia de las entradas fuertes.', null],
+  S25: ['The player will sometimes try to cut the ball out in an unusual way.', 'El jugador a veces intentará cortar el balón de una forma poco usual.', null],
+  S26: ['Increases the reach of goal kicks.', 'Aumenta el alcance de los saques de portería.', ['GK']],
 };
 
 // ES ¿Está disponible la tarjeta en la posición? Las P según su lista; S26 solo portero; el portero solo puede llevar S26 (regla de pickCards).
@@ -2642,7 +2642,7 @@ const STR = {
     m_split: 'split (físicas fijas)', m_scale: 'scale (todas)', m_uniform: 'uniform (±puntos)', resetAdj: 'Restablecer ajustes',
     posHint: 'Clic: registrada · Mayús+clic: secundaria', dragHint: 'Arrastra cualquier valor para editarlo · doble clic: volver al propuesto',
     others: 'Otros', psdToggle: 'PSD', foot2: 'Pie', availableIn: 'Disponibles en %s', otherCards: 'Otras (no disponibles en esta posición)', tipPositions: 'Posiciones', tipAnyPos: 'Cualquier posición', notAvailable: 'No disponible en %s (puedes elegirla igualmente)', suggestedBy: 'sugerida: %s', nameL: 'Nombre', shirtL: 'Camiseta', natL: 'Nación', recapture: 'Reiniciar captura', recaptureTip: 'Vuelve a leer la ficha y descarta todas las ediciones',
-    cardsAll: 'Tarjetas', cardsHint: 'clic = elegir · • = sugerida por el script', cardsRestore: 'Restaurar sugeridas', capOver: '%s tarjetas elegidas, tope sugerido %s (P: %s)', ovaTarget: 'OVA obj.', ovaTargetTip: 'OVA objetivo del autoajuste (por defecto CA→OVA); escribe otro valor para cambiarlo',
+    cardsAll: 'Tarjetas', cardsHint: 'clic = elegir · • = sugerida por el script', cardsRestore: 'Restaurar sugeridas', maxCards: 'Máximo del editor: %s tarjetas (quita una para añadir otra)', capOver: '%s tarjetas elegidas, tope sugerido %s (P: %s)', ovaTarget: 'OVA obj.', ovaTargetTip: 'OVA objetivo del autoajuste (por defecto CA→OVA); escribe otro valor para cambiarlo',
     credits: 'Proyecto de fans, sin afiliación con Konami, Sports Interactive ni FMInside. Fórmulas del motor: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (uso con crédito). Ajuste de nivel, posición automática, tarjetas, topes y panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (MIT). Datos de calibración: PES Master, SoFIFA, FMInside.',
   },
   en: {
@@ -2675,7 +2675,7 @@ const STR = {
     m_split: 'split (physicals fixed)', m_scale: 'scale (all)', m_uniform: 'uniform (±points)', resetAdj: 'Reset adjustments',
     posHint: 'Click: registered · Shift+click: secondary', dragHint: 'Drag any value to edit it · double-click: back to the proposed one',
     others: 'Other', psdToggle: 'PSD', foot2: 'Foot', availableIn: 'Available at %s', otherCards: 'Others (not available at this position)', tipPositions: 'Positions', tipAnyPos: 'Any position', notAvailable: 'Not available at %s (you can still choose it)', suggestedBy: 'suggested: %s', nameL: 'Name', shirtL: 'Shirt', natL: 'Nation', recapture: 'Reset capture', recaptureTip: 'Re-reads the page and discards every edit',
-    cardsAll: 'Cards', cardsHint: 'click = choose · • = suggested by the script', cardsRestore: 'Restore suggested', capOver: '%s cards chosen, suggested cap %s (P: %s)', ovaTarget: 'Target OVA', ovaTargetTip: 'Auto-fit target OVA (default CA→OVA); type another value to change it',
+    cardsAll: 'Cards', cardsHint: 'click = choose · • = suggested by the script', cardsRestore: 'Restore suggested', maxCards: 'Editor maximum: %s cards (remove one to add another)', capOver: '%s cards chosen, suggested cap %s (P: %s)', ovaTarget: 'Target OVA', ovaTargetTip: 'Auto-fit target OVA (default CA→OVA); type another value to change it',
     credits: 'Fan project, not affiliated with Konami, Sports Interactive or FMInside. Engine formulas: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (used with credit). Level adjustment, automatic position, cards, caps and panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (MIT). Calibration data: PES Master, SoFIFA, FMInside.',
   },
 };
@@ -2694,7 +2694,7 @@ const POS_ORDER = ['CF', 'SS', 'LWF', 'RWF', 'AMF', 'LMF', 'RMF', 'CMF', 'DMF', 
 
 // Nombres de tarjeta en ES: SOLO los verificados en la captura 6/9. El resto cae al nombre del editor (EN).
 // Card names in ES: ONLY those verified in screenshot 6/9. The rest fall back to the editor (EN) name.
-const CARD_NAME_ES = {P01: 'Diez clásico', P02: 'Destructor', P03: 'Mago del balón', P04: 'Verticalidad', P05: 'As del eslalon', P06: 'Pasador', P07: 'Centrador', P08: 'Omnipresente', P09: 'Llegador', P10: 'Cañonero', P11: 'Baluarte', P12: 'Cazagoles', P13: 'Señuelo', P14: 'Adicto al gol', P15: 'Adalid', P16: 'Hombre de área', P17: 'Lateral ofensivo', P18: 'Delantero atrasado', S01: 'Juego al primer toque', S02: 'Exterior del pie', S14: 'Hab. toque preciso', S03: 'Saque de banda largo', S04: 'As en la manga', S05: 'Correcaminos', S06: 'Cañonero', S07: 'Amago hábil', S08: 'Giro hábil', S09: 'Ruleta hábil', S10: 'Elástica hábil', S11: 'Alzar hábilmente', S12: 'Bicicleta hábil', S13: 'Pisar hábilmente', S15: 'disparo sin rotación de balón', S16: 'volea voladora', S17: 'bicicleta', S18: 'escorpión', S19: 'pase largo preciso', S20: 'dos toques', S21: 'Auto-pase', S22: 'Sombrero'};
+const CARD_NAME_ES = {P01: 'Diez clásico', P02: 'Destructor', P03: 'Mago del balón', P04: 'Verticalidad', P05: 'As del eslalon', P06: 'Pasador', P07: 'Centrador', P08: 'Omnipresente', P09: 'Llegador', P10: 'Cañonero', P11: 'Baluarte', P12: 'Cazagoles', P13: 'Señuelo', P14: 'Adicto al gol', P15: 'Adalid', P16: 'Hombre de área', P17: 'Lateral ofensivo', P18: 'Delantero atrasado', S01: 'Juego al primer toque', S02: 'Exterior del pie', S14: 'Hab. toque preciso', S03: 'Saque de banda largo', S04: 'As en la manga', S05: 'Correcaminos', S06: 'Cañonero', S07: 'Amago hábil', S08: 'Giro hábil', S09: 'Ruleta hábil', S10: 'Elástica hábil', S11: 'Alzar hábilmente', S12: 'Bicicleta hábil', S13: 'Pisar hábilmente', S15: 'disparo sin rotación de balón', S16: 'volea voladora', S17: 'bicicleta', S18: 'escorpión', S19: 'pase largo preciso', S20: 'dos toques', S21: 'Auto-pase', S22: 'Sombrero', S23: 'regate de 180º', S24: 'Entrada estirada', S25: 'Cabez. en plancha', S26: 'pase largo portero'};
 function cardLabel(full) { const code = full.slice(0, 3); return { code, name: (LANG === 'es' && CARD_NAME_ES[code]) || full.slice(4) }; }
 
 // ===== src/ui/theme.css.js =====
@@ -2853,6 +2853,7 @@ async function copyText(text) {
 
 // ES Números pequeños editables: clave -> [mín, máx, valor actual]. La lesión es A/B/C (índice 0–2).
 // EN Small editable numbers: key -> [min, max]. Injury is A/B/C (index 0–2).
+const MAX_CARDS = 11; // ES Límite duro del editor (11 casillas). EN Editor hard limit (11 slots).
 const EXTRA_RANGE = { aa: [1, 3], da: [1, 3], wfa: [1, 8], wff: [1, 8], form: [1, 8], inj: [0, 2] };
 const INJ = ['A', 'B', 'C'];
 const SKILL_ROWS = [
@@ -2917,7 +2918,7 @@ function createPanel(raw0) {
           <div class="grid">${SKILL_ROWS.map(([l, k]) => skillRow(t(l), Math.round(r.o[k]), k, !!st.offsets[k])).join('')}</div>
           <div class="oth">${ex}</div><div class="hint">${esc(t('dragHint'))}</div>
         </div></div>
-      <div class="cardsec"><h4>${t('cardsAll')} <span>${esc(t('cardsHint'))}</span>${st.cards ? `<button class="ib" data-act="cardsreset">${t('cardsRestore')}</button>` : ''}${over ? `<span class="warnc">${esc(t('capOver', r.cards.length, capN, capP))}</span>` : ''}</h4>
+      <div class="cardsec"><h4>${t('cardsAll')} <b>${r.cards.length}/${MAX_CARDS}</b> <span>${esc(t('cardsHint'))}</span>${st.cards ? `<button class="ib" data-act="cardsreset">${t('cardsRestore')}</button>` : ''}${over ? `<span class="warnc">${esc(t('capOver', r.cards.length, capN, capP))}</span>` : ''}</h4>
         <div class="sub">${esc(t('availableIn', posName(r.pos)))}</div><div class="cards">${okCards.map(chip).join('')}</div>${otherCards.length ? `<div class="sub">${esc(t('otherCards'))}</div><div class="cards">${otherCards.map(chip).join('')}</div>` : ''}</div>
       <div class="ctl">
         ${A.target != null || cap.ca != null ? `<label><input type="checkbox" data-act="auto" ${st.auto ? 'checked' : ''}>${t('auto')}${raw0.ca != null ? ' (CA ' + raw0.ca + ' → ' + A.target + ')' : ''}</label>` : `<span>${t('noCA')}</span>`}
@@ -2981,7 +2982,7 @@ function createPanel(raw0) {
       else { st.pos = p; st.secondary = null; }
       recompute();
     }
-    else if (act === 'card') { const c = el.dataset.card, cur = A.r.cards.slice(), i = cur.indexOf(c); if (i >= 0) cur.splice(i, 1); else cur.push(c); cur.sort(); st.cards = cur; recompute(); }
+    else if (act === 'card') { const c = el.dataset.card, cur = A.r.cards.slice(), i = cur.indexOf(c); if (i >= 0) cur.splice(i, 1); else if (cur.length >= MAX_CARDS) { st.msg = t('maxCards', MAX_CARDS); render(); return; } else cur.push(c); st.msg = ''; cur.sort(); st.cards = cur; recompute(); }
     else if (act === 'cardsreset') { st.cards = null; recompute(); }
     else if (act === 'resetadj') { const keep = st.min; st = fresh(); st.min = keep; recompute(); }
     else if (act === 'reset') { st.psd = null; st.msg = ''; }
