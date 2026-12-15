@@ -19,6 +19,7 @@ const CORE = [
   'src/model/cards.js',
   'src/model/level.js',
   'src/model/player.js',
+  'src/model/glossary.js',
   'src/model/analyze.js',
   'src/output/psd.js',
   'src/reader/fminside.js',
@@ -38,7 +39,7 @@ const CORE_EXPORTS = [
   'toInt32', 'roundTo', 'addSteps', 'convertFM', 'ovaByPos', 'deriveRatings', 'buildFM',
   'computePlayer', 'autoRegistered', 'findFactor', 'caToPes', 'pickCards', 'cardCap', 'toPSD',
   'readPage', 'shirtName', 'natLabel', 'computeGrades', 'rvOf', 'analyze', 'POS14', 'ABILITY_KEYS',
-  'PSD_LABEL', 'CARD_P_LIST', 'CARD_S_LIST', 'NAT_ROWS', 'MOVE_RULES', 'STAT_RULES', 'PES_MIN_OVA', 'CA_TO_PES_ERR', 'ZONE', 'SIDE',
+  'PSD_LABEL', 'CARD_INFO', 'SKILL_INFO', 'EXTRA_INFO', 'GRADE_INFO', 'cardFits', 'CARD_P_LIST', 'CARD_S_LIST', 'NAT_ROWS', 'MOVE_RULES', 'STAT_RULES', 'PES_MIN_OVA', 'CA_TO_PES_ERR', 'ZONE', 'SIDE',
 ];
 
 module.exports = { CORE, UI, CORE_EXPORTS };

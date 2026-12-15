@@ -2374,6 +2374,120 @@ function computePlayer(raw, opts={}){
   return {P,o,base,pos,secondary,secondaryAuto:secondaryAuto(fl,pos),candidates,ovaSame,flags:fl,inj,form,cards,dropped,notes,weight:P.Weight,height:P.Height};
 }
 
+// ===== src/model/glossary.js =====
+// SPDX-License-Identifier: MIT
+// © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
+// ES: Glosario: qué hace cada tarjeta y cada habilidad (ES + EN) y en qué posiciones está disponible cada tarjeta P.
+//     Textos escritos con palabras propias a partir de wikis/guías de fans de PES 2013 (demirsha-pes13, mynametyo,
+//     coibongda, pesmastery); no son documentación oficial de Konami. Donde las fuentes difieren se usa la unión de posiciones.
+//     Los nombres de tarjeta en español NO están verificados (salvo P03 y S14, de la captura 6/9).
+// EN: Glossary: what each card and ability does (ES + EN) and the positions where each P card is available.
+//     Texts written in our own words from PES 2013 fan wikis/guides (demirsha-pes13, mynametyo, coibongda,
+//     pesmastery); not official Konami documentation. Where sources differ, the union of positions is used.
+//     Spanish card names are NOT verified (except P03 and S14, from screenshot 6/9).
+
+const WIDE_POS = ['RB', 'LB', 'RMF', 'LMF', 'AMF', 'RWF', 'LWF', 'SS'];
+// [descripción EN, descripción ES, posiciones | null = cualquiera / positions | null = any]
+const CARD_INFO = {
+  P01: ['Static, old-school playmaker: lives on touch and passing rather than pace.', 'Organizador clásico y estático: vive del toque y del pase más que de la velocidad.', ['CMF', 'AMF']],
+  P02: ['Sits deep in front of the back line as a defensive shield.', 'Se queda delante de la defensa como escudo defensivo.', ['DMF', 'CMF']],
+  P03: ['Dribbler who beats defenders with step-overs and feints.', 'Regateador que supera rivales con bicicletas y fintas.', WIDE_POS],
+  P04: ['Pacey runner who pushes forward and attacks through balls.', 'Corredor veloz que se proyecta y ataca los pases en profundidad.', WIDE_POS],
+  P05: ['Quick turns and dummies; sharp changes of direction in tight spaces.', 'Giros rápidos y amagues; cambios de dirección bruscos en espacios cortos.', WIDE_POS],
+  P06: ['Long-ball specialist who plays quality passes from deep.', 'Especialista en el pase largo: reparte pases de calidad desde atrás.', ['SWP', 'CB', 'RB', 'LB', 'DMF', 'CMF']],
+  P07: ['Delivers early crosses from the flanks.', 'Centra pronto desde las bandas.', ['RB', 'LB', 'CMF', 'RMF', 'LMF', 'AMF', 'RWF', 'LWF']],
+  P08: ['Covers the whole pitch all game, attacking and defending.', 'Recorre todo el campo durante el partido, atacando y defendiendo.', ['DMF', 'CMF', 'RMF', 'LMF', 'AMF']],
+  P09: ['Cuts inside from wide areas to create chances.', 'Se mete hacia dentro desde la banda para crear ocasiones.', ['RB', 'LB', 'RMF', 'LMF', 'AMF', 'RWF', 'LWF', 'SS']],
+  P10: ['Looks for space outside the box to shoot from distance.', 'Busca espacio fuera del área para tirar de lejos.', ['SWP', 'CB', 'RB', 'LB', 'DMF', 'CMF', 'RMF', 'LMF', 'AMF', 'SS']],
+  P11: ['Tight, combative marking of opponents in midfield.', 'Marca pegajosa y combativa a los rivales en el medio.', ['DMF', 'CMF']],
+  P12: ['Predatory striker who attacks the space behind the last defender.', 'Delantero cazador: ataca el espacio a la espalda del último defensor.', ['SS', 'CF']],
+  P13: ['Runs off the ball to drag defenders away and open space for teammates.', 'Se mueve sin balón para arrastrar defensas y abrir espacio a sus compañeros.', ['SS', 'CF']],
+  P14: ['Roams freely and pushes into the box to finish chances.', 'Se mueve con libertad y se mete en el área para rematar.', ['CMF', 'RMF', 'LMF', 'AMF', 'SS']],
+  P15: ['Playmaker whose ball carrying lifts his teammates\' attacking play.', 'Creador cuyo manejo del balón eleva el juego ofensivo de sus compañeros.', ['CMF', 'LMF', 'RMF', 'AMF']],
+  P16: ['Lurks in the box waiting for passes or crosses.', 'Merodea en el área esperando pases o centros.', ['CF']],
+  P17: ['Defender who joins the attack.', 'Defensa que se suma al ataque.', ['LB', 'RB', 'CB']],
+  P18: ['Forward who tracks back to press and win the ball.', 'Delantero que retrocede para presionar y recuperar el balón.', ['SS', 'CF']],
+  S01: ['Better first touch when passing and shooting.', 'Mejor primer toque al pasar y rematar.', null],
+  S02: ['Better accuracy when striking or passing with the outside of the foot.', 'Más precisión al golpear o pasar con el exterior del pie.', null],
+  S03: ['Longer throw-ins.', 'Saques de banda más largos.', null],
+  S04: ['Performs better when brought on late as a substitute.', 'Rinde mejor al entrar como suplente en la recta final.', null],
+  S05: ['Faster acceleration and special high-speed turns.', 'Aceleración superior y giros especiales a alta velocidad.', null],
+  S06: ['Dipping or curling shots from long range.', 'Disparos con caída o efecto desde larga distancia.', null],
+  S07: ['Sharper execution of the Matthews feint and upper-body feints.', 'Mejor ejecución de la finta de Matthews y de las fintas de torso.', null],
+  S08: ['Sharper execution of the cross-over turn.', 'Mejor ejecución del giro cruzado.', null],
+  S09: ['Sharper execution of the Marseille roulette (and one-footed roulette).', 'Mejor ejecución de la ruleta (y de la ruleta con un pie).', null],
+  S10: ['Sharper execution of the flip-flap and reverse flip-flap.', 'Mejor ejecución del flip-flap y su versión inversa.', null],
+  S11: ['Sharper execution of ball flicks and the rainbow flick.', 'Mejor ejecución de los toques de elevación y del arcoíris.', null],
+  S12: ['Sharper execution of step-overs and step-over dummies.', 'Mejor ejecución de las bicicletas y sus amagues.', null],
+  S13: ['Sharper execution of L feint, drag-back turn and backheel feints.', 'Mejor ejecución de la finta en L, el giro de arrastre y las fintas de tacón.', null],
+  S14: ['Sharper execution of sideways dribbles, scissors and step-overs.', 'Mejor ejecución de los regates laterales, tijeras y bicicletas laterales.', null],
+  S15: ['Hits knuckle-ball shots more accurately: little spin, unpredictable flight.', 'Golpea mejor el disparo de nudillos: poco efecto y trayectoria impredecible.', null],
+  S16: ['Tends to attempt volleys.', 'Tiende a intentar voleas.', null],
+  S17: ['More accurate scissor (bicycle) kicks.', 'Chilenas más precisas.', null],
+  S18: ['Better heel kicks and heel passes.', 'Mejores taconazos y pases de tacón.', null],
+  S19: ['Backspin on long passes and lofted through balls so the ball stops instead of running on.', 'Efecto retro en pases largos y pases al hueco por alto: el balón frena en vez de seguir rodando.', null],
+  S20: ['Sharper execution of the double touch (Iniesta-style ball switch).', 'Mejor ejecución del doble toque (cambio de balón estilo Iniesta).', null],
+  S21: ['Sharper execution of the run-around.', 'Mejor ejecución del "run around" (rodear al rival con el balón).', null],
+  S22: ['Sharper execution of the sombrero (flick over the opponent).', 'Mejor ejecución del sombrero (picarla por encima del rival).', null],
+  S23: ['Pulls the ball back with the inside of the foot (180° drag).', 'Arrastra el balón hacia atrás con el interior del pie (giro de 180°).', null],
+  S24: ['More effective lunging tackles.', 'Entradas con deslizamiento más efectivas.', null],
+  S25: ['Sometimes dives to block with a header.', 'A veces se lanza a cabecear para bloquear.', null],
+  S26: ['Goalkeeper throws travel farther.', 'Los saques con la mano del portero llegan más lejos.', ['GK']],
+};
+
+// ES ¿Está disponible la tarjeta en la posición? Las P según su lista; S26 solo portero; el portero solo puede llevar S26 (regla de pickCards).
+// EN Is the card available at the position? P cards by their list; S26 goalkeeper only; a GK can only hold S26 (pickCards rule).
+function cardFits(code, pos) {
+  if (pos === 'GK') return code === 'S26';
+  if (code === 'S26') return false;
+  const info = CARD_INFO[code], list = info && info[2];
+  return !list || list.includes(pos);
+}
+
+// [descripción EN, descripción ES] por clave PES / by PES key
+const SKILL_INFO = {
+  Attack: ['How suited he is to attacking play: gets into good attacking positions.', 'Qué tan apto es para atacar: se coloca bien en zonas de ataque.'],
+  Defence: ['How suited he is to defending: gets into good defensive positions.', 'Qué tan apto es para defender: se coloca bien en zonas defensivas.'],
+  HeaderAccuracy: ['How accurately he directs headers.', 'Precisión al dirigir los remates de cabeza.'],
+  DribbleAccuracy: ['How well he keeps the ball when dribbling; opponents struggle to take it.', 'Qué tan bien conserva el balón al regatear; al rival le cuesta quitárselo.'],
+  ShortPassAccuracy: ['How reliably short passes reach the target.', 'Fiabilidad de los pases cortos al llegar al destino.'],
+  ShortPassSpeed: ['How fast his short passes travel.', 'Velocidad a la que viajan sus pases cortos.'],
+  LongPassAccuracy: ['How reliably long (high or low) passes reach the target.', 'Fiabilidad de los pases largos (por alto o a ras) al llegar al destino.'],
+  LongPassSpeed: ['How fast his long passes travel.', 'Velocidad a la que viajan sus pases largos.'],
+  ShotAccuracy: ['How well he aims his shots, including at the corners of the goal.', 'Puntería de sus disparos, incluidos los rincones de la portería.'],
+  PlaceKicking: ['Quality of set pieces: free kicks, corners and penalties.', 'Calidad del balón parado: faltas, córners y penaltis.'],
+  Swerve: ['How much curl or spin he puts on the ball.', 'Cuánto efecto o rosca le da al balón.'],
+  BallControl: ['How well he receives and controls the ball: first touch.', 'Qué tan bien recibe y controla el balón: primer toque.'],
+  Responsiveness: ['Reaction time: first to loose balls.', 'Tiempo de reacción: llega primero a los balones sueltos.'],
+  ExplosivePower: ['Agility and burst: moves quickly and is hard to catch.', 'Agilidad y arranque: se mueve rápido y es difícil de alcanzar.'],
+  DribbleSpeed: ['How fast he can move with the ball.', 'Qué tan rápido se mueve con el balón.'],
+  TopSpeed: ['How quickly he reaches his maximum running speed.', 'Qué tan rápido alcanza su velocidad máxima de carrera.'],
+  BodyBalance: ['Holds off physical pressure and keeps his balance in challenges.', 'Aguanta la presión física y mantiene el equilibrio en los choques.'],
+  Stamina: ['Endurance: how long he keeps his level during the match.', 'Resistencia: cuánto tiempo mantiene su nivel durante el partido.'],
+  KickingPower: ['How much power he puts into shots.', 'Potencia que imprime a sus disparos.'],
+  Jump: ['Maximum height he reaches when jumping.', 'Altura máxima que alcanza al saltar.'],
+  Tenacity: ['Mental strength: copes with fatigue and recovers from it.', 'Fortaleza mental: afronta el cansancio y se recupera de él.'],
+  Teamwork: ['How well he works with teammates, getting into positions to receive passes.', 'Qué tan bien juega con sus compañeros, ofreciéndose para recibir pases.'],
+  GoalKeepingSkill: ['Overall goalkeeping ability.', 'Habilidad general como portero.'],
+};
+// Valores pequeños (post-edición) / small values (post-edit)
+const EXTRA_INFO = {
+  aa: ['Attack awareness (1–3): willingness to join the attack.', 'Actitud ofensiva (1–3): disposición a sumarse al ataque.'],
+  da: ['Defence awareness (1–3): willingness to drop back and defend.', 'Actitud defensiva (1–3): disposición a replegarse y defender.'],
+  wfa: ['Weak-foot accuracy (1–8): accuracy with the weaker foot.', 'Precisión con el pie malo (1–8).'],
+  wff: ['Weak-foot frequency (1–8): how often he uses the weaker foot.', 'Frecuencia de uso del pie malo (1–8).'],
+  form: ['Form / consistency (1–8): steadiness of his performances.', 'Regularidad (1–8): constancia de sus actuaciones.'],
+  inj: ['Injury tolerance (A/B/C): A is the most resistant.', 'Resistencia a las lesiones (A/B/C): A es la más resistente.'],
+};
+// Las 4 letras: cómo las calcula este script (media de habilidades -> E<65.5 · D<73.5 · C<81.5 · B<89.5 · A).
+// The 4 letters: how this script computes them (mean of abilities -> E<65.5 · D<73.5 · C<81.5 · B<89.5 · A).
+const GRADE_INFO = {
+  technique: ['Mean of Header, Dribble, Short/Long Pass (acc. and speed), Shot, Place Kicking, Swerve and Ball Control.', 'Media de Cabeza, Regate, Pase corto/largo (prec. y vel.), Tiro, Balón parado, Efecto y Control.'],
+  speed: ['Mean of Response, Explosive Power, Dribble Speed and Top Speed.', 'Media de Reacción, Fuerza explosiva, Vel. de regate y Vel. punta.'],
+  physical: ['Mean of Body Balance, Stamina, Jump and Kicking Power (uncalibrated proposal).', 'Media de Equilibrio, Resistencia, Salto y Potencia de tiro (propuesta sin calibrar).'],
+  mentality: ['Mean of Tenacity and Teamwork.', 'Media de Fortaleza mental y Juego en equipo.'],
+};
+
 // ===== src/model/analyze.js =====
 // SPDX-License-Identifier: MIT
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
@@ -2528,7 +2642,7 @@ const STR = {
     vSkills: 'Habilidades', vPitch: 'Cancha', vProgress: 'Progreso', auto: 'Auto', mode: 'Modo', factor: 'Factor',
     m_split: 'split (físicas fijas)', m_scale: 'scale (todas)', m_uniform: 'uniform (±puntos)', resetAdj: 'Restablecer ajustes',
     posHint: 'Clic: registrada · Mayús+clic: secundaria', dragHint: 'Arrastra cualquier valor para editarlo · doble clic: volver al propuesto',
-    others: 'Otros', psdToggle: 'PSD', foot2: 'Pie', nameL: 'Nombre', shirtL: 'Camiseta', natL: 'Nación', recapture: 'Reiniciar captura', recaptureTip: 'Vuelve a leer la ficha y descarta todas las ediciones',
+    others: 'Otros', psdToggle: 'PSD', foot2: 'Pie', availableIn: 'Disponibles en %s', otherCards: 'Otras (no disponibles en esta posición)', tipPositions: 'Posiciones', tipAnyPos: 'Cualquier posición', notAvailable: 'No disponible en %s (puedes elegirla igualmente)', suggestedBy: 'sugerida: %s', nameL: 'Nombre', shirtL: 'Camiseta', natL: 'Nación', recapture: 'Reiniciar captura', recaptureTip: 'Vuelve a leer la ficha y descarta todas las ediciones',
     cardsAll: 'Tarjetas', cardsHint: 'clic = elegir · • = sugerida por el script', cardsRestore: 'Restaurar sugeridas', capOver: '%s tarjetas elegidas, tope sugerido %s (P: %s)', ovaTarget: 'OVA obj.', ovaTargetTip: 'OVA objetivo del autoajuste (por defecto CA→OVA); escribe otro valor para cambiarlo',
     credits: 'Proyecto de fans, sin afiliación con Konami, Sports Interactive ni FMInside. Fórmulas del motor: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (uso con crédito). Ajuste de nivel, posición automática, tarjetas, topes y panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (MIT). Datos de calibración: PES Master, SoFIFA, FMInside.',
   },
@@ -2561,7 +2675,7 @@ const STR = {
     vSkills: 'Skills', vPitch: 'Pitch', vProgress: 'Progress', auto: 'Auto', mode: 'Mode', factor: 'Factor',
     m_split: 'split (physicals fixed)', m_scale: 'scale (all)', m_uniform: 'uniform (±points)', resetAdj: 'Reset adjustments',
     posHint: 'Click: registered · Shift+click: secondary', dragHint: 'Drag any value to edit it · double-click: back to the proposed one',
-    others: 'Other', psdToggle: 'PSD', foot2: 'Foot', nameL: 'Name', shirtL: 'Shirt', natL: 'Nation', recapture: 'Reset capture', recaptureTip: 'Re-reads the page and discards every edit',
+    others: 'Other', psdToggle: 'PSD', foot2: 'Foot', availableIn: 'Available at %s', otherCards: 'Others (not available at this position)', tipPositions: 'Positions', tipAnyPos: 'Any position', notAvailable: 'Not available at %s (you can still choose it)', suggestedBy: 'suggested: %s', nameL: 'Name', shirtL: 'Shirt', natL: 'Nation', recapture: 'Reset capture', recaptureTip: 'Re-reads the page and discards every edit',
     cardsAll: 'Cards', cardsHint: 'click = choose · • = suggested by the script', cardsRestore: 'Restore suggested', capOver: '%s cards chosen, suggested cap %s (P: %s)', ovaTarget: 'Target OVA', ovaTargetTip: 'Auto-fit target OVA (default CA→OVA); type another value to change it',
     credits: 'Fan project, not affiliated with Konami, Sports Interactive or FMInside. Engine formulas: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (used with credit). Level adjustment, automatic position, cards, caps and panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (MIT). Calibration data: PES Master, SoFIFA, FMInside.',
   },
@@ -2660,6 +2774,10 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .chip.sug:not(.on){opacity:.85;border-style:dashed;border-color:var(--c)}
 .chip.sug::after{content:"•";color:${THEME.glow};margin-left:2px}
 .warnc{color:#ff9f2e}
+.chip.na{opacity:.28}.chip.na.on{opacity:.9;border-style:dashed}.chip.on.na .cd{background:#ff9f2e}
+.sub{font-weight:400;font-size:10px;opacity:.6;margin:5px 0 2px}
+.tip{position:fixed;z-index:2147483647;max-width:310px;background:#07090d;border:1px solid #4a5568;border-radius:4px;padding:6px 8px;font-weight:400;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6);user-select:none}
+.tip b{display:block;font-weight:700;margin-bottom:2px}.tip i{display:block;font-style:normal;opacity:.65;font-size:11px;margin-top:3px}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 0 2px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px;font-weight:400;font-size:11px}
 .ctl label{display:inline-flex;align-items:center;gap:4px}
 .ctl input[type=range]{width:90px}.ctl .sp{flex:1}
@@ -2687,11 +2805,11 @@ function barHTML(v) { const w = Math.max(0, Math.min(100, v)); return `<span cla
 
 // ES Fila de habilidad arrastrable (1–99). `mod` = tiene ajuste manual. / EN Draggable ability row (1–99). `mod` = manually adjusted.
 function skillRow(label, v, key, mod) {
-  return `<div class="sk${mod ? ' mod' : ''}" data-k="${key}"><span class="lb">${esc(label)}</span>${barHTML(v)}<span class="vv" style="color:${valColor(v)}">${esc(v)}</span></div>`;
+  return `<div class="sk${mod ? ' mod' : ''}" data-k="${key}" data-tip="sk:${key}"><span class="lb">${esc(label)}</span>${barHTML(v)}<span class="vv" style="color:${valColor(v)}">${esc(v)}</span></div>`;
 }
 
 // ES Número pequeño arrastrable (awareness, pie débil, forma, lesión). / EN Small draggable number (awareness, weak foot, form, injury).
-function dnum(label, v, key, mod) { return `<span class="dn${mod ? ' mod' : ''}" data-ex="${key}" title="${esc(label)}">${esc(label)}<b>${esc(v)}</b></span>`; }
+function dnum(label, v, key, mod) { return `<span class="dn${mod ? ' mod' : ''}" data-ex="${key}" data-tip="ex:${key}">${esc(label)}<b>${esc(v)}</b></span>`; }
 
 // ES Letra de grado (E–A). / EN Grade letter (E–A).
 function gradeHTML(g) { return `<b style="color:${THEME.grade[g.level]}">${g.letter}</b>`; }
@@ -2707,16 +2825,16 @@ const MINI_XY = { CF: [50, 10], SS: [50, 23], LWF: [14, 20], RWF: [86, 20], AMF:
 function miniPitch(r) {
   const cells = POS_ORDER.map(p => {
     const [x, y] = MINI_XY[p], ova = r.ovaSame[p], cls = p === r.pos ? 'reg' : r.secondary.includes(p) ? 'sec' : 'off';
-    return `<button class="pc ${cls}" data-act="pos" data-p="${p}" style="left:${x}%;top:${y}%;--c:${POS_GROUP_COLOR(p)}" title="${esc(posName(p))}"><em style="color:${valColor(ova)}">${ova}</em><i>${esc(posCode(p))}</i></button>`;
+    return `<button class="pc ${cls}" data-act="pos" data-p="${p}" style="left:${x}%;top:${y}%;--c:${POS_GROUP_COLOR(p)}" data-tip="pos:${p}"><em style="color:${valColor(ova)}">${ova}</em><i>${esc(posCode(p))}</i></button>`;
   }).join('');
   return `<div class="mp"><div class="ln c"></div><div class="ln bx t"></div><div class="ln bx b"></div><div class="ln ct"></div>${cells}</div>`;
 }
 
 // ES Chip de tarjeta del catálogo: `on` = elegida, `sug` = sugerida por el script. P dorado, S verde.
 // EN Catalogue card chip: `on` = chosen, `sug` = suggested by the script. P gold, S green.
-function cardChip(full, { on = false, sug = false, tip = '' } = {}) {
+function cardChip(full, { on = false, sug = false, na = false } = {}) {
   const { code, name } = cardLabel(full), color = code[0] === 'P' ? THEME.cardP : THEME.cardS;
-  return `<button class="chip${on ? ' on' : ''}${sug ? ' sug' : ''}" style="--c:${color}" data-act="card" data-card="${esc(full)}" title="${esc(tip)}"><span class="cd">${code}</span>${esc(name)}</button>`;
+  return `<button class="chip${on ? ' on' : ''}${sug ? ' sug' : ''}${na ? ' na' : ''}" style="--c:${color}" data-act="card" data-card="${esc(full)}" data-tip="card:${code}"><span class="cd">${code}</span>${esc(name)}</button>`;
 }
 
 // ===== src/ui/panel.js =====
@@ -2765,7 +2883,7 @@ function createPanel(raw0) {
   const noteText = n => n.k === 'gk' ? t('n_gk', n.f, n.v) : n.k === 'dyn' ? t('n_dyn', n.f) : n.k === 'height' ? t('n_height', n.v) : n.k === 'weight' ? t('n_weight', n.v) : '';
   const extraVal = k => k === 'aa' ? A.r.o.AttackAwareness : k === 'da' ? A.r.o.DefenceAwareness : k === 'wfa' ? A.r.o.WeakFootAccuracy : k === 'wff' ? A.r.o.WeakFootFrequency : k === 'form' ? A.r.form : INJ.indexOf(A.r.inj);
 
-  function render() {
+  let render = function () {
     const keepScroll = (sh.querySelector('.body') || {}).scrollTop || 0;
     const { r, grades } = A, eff = effRaw(), ova = r.ovaSame[r.pos], hasTarget = A.target != null, [lo, hi] = ADJUST_RANGE[st.mode];
     const demonym = natLabel(eff.nationality), notes = r.notes.map(noteText).filter(Boolean);
@@ -2775,7 +2893,8 @@ function createPanel(raw0) {
     // Tarjetas: catálogo completo; elegidas = A.r.cards; sugeridas = A.r.suggested
     const sel = new Set(r.cards), sug = new Set(r.suggested), m = new Set(eff.moves || []);
     const capN = cardCap(r.pos, ova), capP = ova >= 90 ? 3 : 2, nP = r.cards.filter(c => c[0] === 'P').length;
-    const chip = c => cardChip(c, { on: sel.has(c), sug: sug.has(c), tip: sug.has(c) ? cardOrigin(c, r, eff).map(o => t('origin' + o[0].toUpperCase() + o.slice(1))).join(' · ') : '' });
+    const fits = c => cardFits(c.slice(0, 3), r.pos), chip = c => cardChip(c, { on: sel.has(c), sug: sug.has(c), na: !fits(c) });
+    const allCards = [...CARD_P_LIST, ...CARD_S_LIST], okCards = allCards.filter(fits), otherCards = allCards.filter(c => !fits(c));
     const over = r.cards.length > capN || nP > capP;
     sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}"><div class="body">
       <div class="idrow">
@@ -2795,12 +2914,12 @@ function createPanel(raw0) {
         <div class="rt">
           <div class="top"><div class="ovr"><span class="big" style="font-size:28px;font-weight:800;font-style:italic;color:${valColor(ova)}">${hasTarget ? '<small>★</small>' : ''}${ova}</span>
               ${hasTarget ? `<small title="${esc(t('ovaTargetTip'))}">${t('ovaTarget')}</small><input type="number" data-act="target" min="54" max="99" value="${A.target}" ${st.auto ? '' : 'disabled'} style="width:46px">` : ''}</div>
-            <div class="gr">${GRADE_KEYS.map(k => `<div><span>${t(k)}</span>${gradeHTML(grades[k])}</div>`).join('')}</div></div>
+            <div class="gr">${GRADE_KEYS.map(k => `<div data-tip="gr:${k}"><span>${t(k)}</span>${gradeHTML(grades[k])}</div>`).join('')}</div></div>
           <div class="grid">${SKILL_ROWS.map(([l, k]) => skillRow(t(l), Math.round(r.o[k]), k, !!st.offsets[k])).join('')}</div>
           <div class="oth">${ex}</div><div class="hint">${esc(t('dragHint'))}</div>
         </div></div>
       <div class="cardsec"><h4>${t('cardsAll')} <span>${esc(t('cardsHint'))}</span>${st.cards ? `<button class="ib" data-act="cardsreset">${t('cardsRestore')}</button>` : ''}${over ? `<span class="warnc">${esc(t('capOver', r.cards.length, capN, capP))}</span>` : ''}</h4>
-        <div class="cards">${CARD_P_LIST.map(chip).join('')}</div><div class="cards" style="margin-top:3px">${CARD_S_LIST.map(chip).join('')}</div></div>
+        <div class="sub">${esc(t('availableIn', posName(r.pos)))}</div><div class="cards">${okCards.map(chip).join('')}</div>${otherCards.length ? `<div class="sub">${esc(t('otherCards'))}</div><div class="cards">${otherCards.map(chip).join('')}</div>` : ''}</div>
       <div class="ctl">
         ${A.target != null || cap.ca != null ? `<label><input type="checkbox" data-act="auto" ${st.auto ? 'checked' : ''}>${t('auto')}${raw0.ca != null ? ' (CA ' + raw0.ca + ' → ' + A.target + ')' : ''}</label>` : `<span>${t('noCA')}</span>`}
         ${!st.auto || A.target == null ? `<label>${t('factor')}<input type="range" min="${lo}" max="${hi}" data-act="g" value="${st.g}"><b>${st.g}</b></label>` : ''}
@@ -2812,7 +2931,7 @@ function createPanel(raw0) {
         <div class="psdln"><button class="ib" data-act="reset">${t('resetPsd')}</button></div>${notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</details>
       <div class="cred">${t('credits')}</div></div></div>`;
     const b = sh.querySelector('.body'); if (b) b.scrollTop = keepScroll;
-  }
+  };
 
   // ---- Arrastre / Dragging ----
   // ES Habilidades: la posición horizontal sobre la barra fija el valor (1–99) y se guarda como offset (valor − base).
@@ -2892,6 +3011,39 @@ function createPanel(raw0) {
     else return;
     recompute(); render();
   });
+
+  // ---- Tooltip al pasar el cursor / Hover tooltip ----
+  // ES Descripción de tarjetas, habilidades, valores, letras y posiciones (glosario ES/EN). EN Describes cards, abilities, values, grades and positions (ES/EN glossary).
+  const tipEl = document.createElement('div'); tipEl.className = 'tip'; tipEl.hidden = true;
+  const L = i => LANG === 'es' ? i[1] : i[0];
+  function tipHTML(spec) {
+    const [kind, key] = spec.split(':'), r = A.r, eff = effRaw();
+    if (kind === 'card') {
+      const info = CARD_INFO[key], full = [...CARD_P_LIST, ...CARD_S_LIST].find(c => c.startsWith(key)), lab = cardLabel(full);
+      const orig = r.suggested.includes(full) ? cardOrigin(full, r, eff).map(o => t('origin' + o[0].toUpperCase() + o.slice(1))).join(' · ') : '';
+      const where = info[2] ? t('tipPositions') + ': ' + info[2].map(p => posCode(p)).join(' ') : t('tipAnyPos');
+      const warn = cardFits(key, r.pos) ? '' : '<i class="warnc">' + esc(t('notAvailable', posName(r.pos))) + '</i>';
+      return '<b>' + key + ' ' + esc(lab.name) + '</b>' + esc(L(info)) + '<i>' + esc(where) + '</i>' + (orig ? '<i>★ ' + esc(t('suggestedBy', orig)) + '</i>' : '') + warn;
+    }
+    if (kind === 'sk') { const lbl = SKILL_ROWS.find(x => x[1] === key); return '<b>' + esc(t(lbl[0])) + '</b>' + esc(L(SKILL_INFO[key])); }
+    if (kind === 'ex') return '<b>' + esc(t({ aa: 'attAtt', da: 'defAtt', wfa: 'wfAcc', wff: 'wfFreq', form: 'form', inj: 'injury' }[key])) + '</b>' + esc(L(EXTRA_INFO[key]));
+    if (kind === 'gr') return '<b>' + esc(t(key)) + '</b>' + esc(L(GRADE_INFO[key]));
+    if (kind === 'pos') return '<b>' + esc(posName(key)) + ' (' + esc(posCode(key)) + ')</b>' + esc(t('ovaHere')) + ': ' + r.ovaSame[key];
+    return '';
+  }
+  function showTip(e) {
+    const el = !drag && e.target.closest && e.target.closest('[data-tip]');
+    if (!el) { tipEl.hidden = true; return; }
+    if (tipEl.dataset.k !== el.dataset.tip || tipEl.hidden) { tipEl.innerHTML = tipHTML(el.dataset.tip); tipEl.dataset.k = el.dataset.tip; }
+    tipEl.hidden = false;
+    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    tipEl.style.left = (e.clientX + 14 + w > innerWidth ? Math.max(4, e.clientX - w - 14) : e.clientX + 14) + 'px';
+    tipEl.style.top = (e.clientY + 16 + h > innerHeight ? Math.max(4, e.clientY - h - 12) : e.clientY + 16) + 'px';
+  }
+  sh.addEventListener('pointermove', showTip);
+  sh.addEventListener('pointerleave', () => { tipEl.hidden = true; });
+  const baseRender = render;
+  render = function () { baseRender(); tipEl.dataset.k = ''; sh.appendChild(tipEl); };
 
   render();
   return host;

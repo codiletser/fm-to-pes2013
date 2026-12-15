@@ -18,3 +18,8 @@ Group cap: DEF 3 · MID 5 · WIDE 7 · CF 8 · SS 10. Max P cards: 2 (3 with OVA
 
 ## In the panel · En el panel
 **P gold, S green**, code + name (`P03 Mago del balón`, `S14 Hab. toque preciso`). Tooltip = origin (editor style · FM tendency · ability rule). Dimmed = dropped by cap. ES names: only the two seen in screenshot 6/9 are verified; the rest show the editor's English name until verified.
+
+## Glossary & availability · Glosario y disponibilidad
+`src/model/glossary.js` holds, for every card and ability, a short description (ES + EN, own words from fan wikis — see CREDITS) shown on hover, and the positions where each P card is available (union of sources; the 10 cards already in `CARD_REC` keep the editor's own list). In the panel, cards available at the registered position are listed first; the others are dimmed but can still be chosen. Goalkeepers: only S26; S26 is not available outside GK. Spanish **card** names remain unverified except P03/S14; descriptions are translated by us. · Las tarjetas disponibles en la posición registrada van primero; las demás atenuadas pero elegibles. Los nombres en español de las tarjetas siguen sin verificar salvo P03/S14.
+
+Note: the engine can suggest P14 for a DMF (ability rule, not in any source's DMF list); the panel flags it as 'not available' but keeps the result unchanged (golden rule). · El motor puede sugerir P14 a un DMF; el panel lo marca como no disponible sin cambiar el resultado.

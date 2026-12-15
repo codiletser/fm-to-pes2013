@@ -43,3 +43,16 @@ test('auto=false usa el factor manual / auto=false uses the manual factor', () =
   const a = C.analyze(raw, { auto: false, g: -20 }), b = C.analyze(raw, { auto: false, g: 0 });
   assert.notEqual(a.psd, b.psd); assert.equal(a.useAuto, false);
 });
+
+test('glosario: toda tarjeta y habilidad tiene descripción ES+EN / glossary covers every card and ability', () => {
+  for (const c of [...C.CARD_P_LIST, ...C.CARD_S_LIST]) { const i = C.CARD_INFO[c.slice(0, 3)]; assert.ok(i && i[0] && i[1], c); }
+  for (const k of C.ABILITY_KEYS) { const i = C.SKILL_INFO[k]; assert.ok(i && i[0] && i[1], k); }
+  for (const k of ['aa', 'da', 'wfa', 'wff', 'form', 'inj']) assert.ok(C.EXTRA_INFO[k][0] && C.EXTRA_INFO[k][1], k);
+  for (const k of ['technique', 'speed', 'physical', 'mentality']) assert.ok(C.GRADE_INFO[k][0] && C.GRADE_INFO[k][1], k);
+});
+test('cardFits: disponibilidad por posición / availability by position', () => {
+  assert.equal(C.cardFits('P16', 'CF'), true); assert.equal(C.cardFits('P16', 'CB'), false);
+  assert.equal(C.cardFits('S26', 'GK'), true); assert.equal(C.cardFits('S01', 'GK'), false);
+  assert.equal(C.cardFits('S01', 'CMF'), true); assert.equal(C.cardFits('S26', 'CMF'), false);
+  assert.equal(C.cardFits('P01', 'AMF'), true); assert.equal(C.cardFits('P02', 'LWF'), false);
+});

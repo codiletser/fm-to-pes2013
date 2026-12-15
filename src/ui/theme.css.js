@@ -73,6 +73,10 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .chip.sug:not(.on){opacity:.85;border-style:dashed;border-color:var(--c)}
 .chip.sug::after{content:"•";color:${THEME.glow};margin-left:2px}
 .warnc{color:#ff9f2e}
+.chip.na{opacity:.28}.chip.na.on{opacity:.9;border-style:dashed}.chip.on.na .cd{background:#ff9f2e}
+.sub{font-weight:400;font-size:10px;opacity:.6;margin:5px 0 2px}
+.tip{position:fixed;z-index:2147483647;max-width:310px;background:#07090d;border:1px solid #4a5568;border-radius:4px;padding:6px 8px;font-weight:400;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.6);user-select:none}
+.tip b{display:block;font-weight:700;margin-bottom:2px}.tip i{display:block;font-style:normal;opacity:.65;font-size:11px;margin-top:3px}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 0 2px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px;font-weight:400;font-size:11px}
 .ctl label{display:inline-flex;align-items:center;gap:4px}
 .ctl input[type=range]{width:90px}.ctl .sp{flex:1}

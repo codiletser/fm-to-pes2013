@@ -10,11 +10,11 @@ function barHTML(v) { const w = Math.max(0, Math.min(100, v)); return `<span cla
 
 // ES Fila de habilidad arrastrable (1–99). `mod` = tiene ajuste manual. / EN Draggable ability row (1–99). `mod` = manually adjusted.
 function skillRow(label, v, key, mod) {
-  return `<div class="sk${mod ? ' mod' : ''}" data-k="${key}"><span class="lb">${esc(label)}</span>${barHTML(v)}<span class="vv" style="color:${valColor(v)}">${esc(v)}</span></div>`;
+  return `<div class="sk${mod ? ' mod' : ''}" data-k="${key}" data-tip="sk:${key}"><span class="lb">${esc(label)}</span>${barHTML(v)}<span class="vv" style="color:${valColor(v)}">${esc(v)}</span></div>`;
 }
 
 // ES Número pequeño arrastrable (awareness, pie débil, forma, lesión). / EN Small draggable number (awareness, weak foot, form, injury).
-function dnum(label, v, key, mod) { return `<span class="dn${mod ? ' mod' : ''}" data-ex="${key}" title="${esc(label)}">${esc(label)}<b>${esc(v)}</b></span>`; }
+function dnum(label, v, key, mod) { return `<span class="dn${mod ? ' mod' : ''}" data-ex="${key}" data-tip="ex:${key}">${esc(label)}<b>${esc(v)}</b></span>`; }
 
 // ES Letra de grado (E–A). / EN Grade letter (E–A).
 function gradeHTML(g) { return `<b style="color:${THEME.grade[g.level]}">${g.letter}</b>`; }
@@ -30,14 +30,14 @@ const MINI_XY = { CF: [50, 10], SS: [50, 23], LWF: [14, 20], RWF: [86, 20], AMF:
 function miniPitch(r) {
   const cells = POS_ORDER.map(p => {
     const [x, y] = MINI_XY[p], ova = r.ovaSame[p], cls = p === r.pos ? 'reg' : r.secondary.includes(p) ? 'sec' : 'off';
-    return `<button class="pc ${cls}" data-act="pos" data-p="${p}" style="left:${x}%;top:${y}%;--c:${POS_GROUP_COLOR(p)}" title="${esc(posName(p))}"><em style="color:${valColor(ova)}">${ova}</em><i>${esc(posCode(p))}</i></button>`;
+    return `<button class="pc ${cls}" data-act="pos" data-p="${p}" style="left:${x}%;top:${y}%;--c:${POS_GROUP_COLOR(p)}" data-tip="pos:${p}"><em style="color:${valColor(ova)}">${ova}</em><i>${esc(posCode(p))}</i></button>`;
   }).join('');
   return `<div class="mp"><div class="ln c"></div><div class="ln bx t"></div><div class="ln bx b"></div><div class="ln ct"></div>${cells}</div>`;
 }
 
 // ES Chip de tarjeta del catálogo: `on` = elegida, `sug` = sugerida por el script. P dorado, S verde.
 // EN Catalogue card chip: `on` = chosen, `sug` = suggested by the script. P gold, S green.
-function cardChip(full, { on = false, sug = false, tip = '' } = {}) {
+function cardChip(full, { on = false, sug = false, na = false } = {}) {
   const { code, name } = cardLabel(full), color = code[0] === 'P' ? THEME.cardP : THEME.cardS;
-  return `<button class="chip${on ? ' on' : ''}${sug ? ' sug' : ''}" style="--c:${color}" data-act="card" data-card="${esc(full)}" title="${esc(tip)}"><span class="cd">${code}</span>${esc(name)}</button>`;
+  return `<button class="chip${on ? ' on' : ''}${sug ? ' sug' : ''}${na ? ' na' : ''}" style="--c:${color}" data-act="card" data-card="${esc(full)}" data-tip="card:${code}"><span class="cd">${code}</span>${esc(name)}</button>`;
 }

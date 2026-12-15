@@ -9,3 +9,4 @@
 - **codiletser** — level adjustment, automatic registered position, card rules and caps, panel and grades. See `docs/formulas.md` and `docs/cards.md`.
 
 Fan project, no affiliation. · Proyecto de fans, sin afiliación. See `NOTICE.md`.
+- **Fan wikis / guides** used (in our own words, not copied) for the card and ability descriptions and the positions where each P card is available · Wikis y guías de fans usadas (con palabras propias) para las descripciones y posiciones de las tarjetas: demirsha-pes13.blogspot.com, mynametyo.blogspot.com, coibongda.blogspot.com, pesmastery.com. Not official Konami documentation; sources disagree on some positions (the union is used). · No son documentación oficial; las fuentes difieren en algunas posiciones (se usa la unión).

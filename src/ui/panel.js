@@ -43,7 +43,7 @@ function createPanel(raw0) {
   const noteText = n => n.k === 'gk' ? t('n_gk', n.f, n.v) : n.k === 'dyn' ? t('n_dyn', n.f) : n.k === 'height' ? t('n_height', n.v) : n.k === 'weight' ? t('n_weight', n.v) : '';
   const extraVal = k => k === 'aa' ? A.r.o.AttackAwareness : k === 'da' ? A.r.o.DefenceAwareness : k === 'wfa' ? A.r.o.WeakFootAccuracy : k === 'wff' ? A.r.o.WeakFootFrequency : k === 'form' ? A.r.form : INJ.indexOf(A.r.inj);
 
-  function render() {
+  let render = function () {
     const keepScroll = (sh.querySelector('.body') || {}).scrollTop || 0;
     const { r, grades } = A, eff = effRaw(), ova = r.ovaSame[r.pos], hasTarget = A.target != null, [lo, hi] = ADJUST_RANGE[st.mode];
     const demonym = natLabel(eff.nationality), notes = r.notes.map(noteText).filter(Boolean);
@@ -53,7 +53,8 @@ function createPanel(raw0) {
     // Tarjetas: catálogo completo; elegidas = A.r.cards; sugeridas = A.r.suggested
     const sel = new Set(r.cards), sug = new Set(r.suggested), m = new Set(eff.moves || []);
     const capN = cardCap(r.pos, ova), capP = ova >= 90 ? 3 : 2, nP = r.cards.filter(c => c[0] === 'P').length;
-    const chip = c => cardChip(c, { on: sel.has(c), sug: sug.has(c), tip: sug.has(c) ? cardOrigin(c, r, eff).map(o => t('origin' + o[0].toUpperCase() + o.slice(1))).join(' · ') : '' });
+    const fits = c => cardFits(c.slice(0, 3), r.pos), chip = c => cardChip(c, { on: sel.has(c), sug: sug.has(c), na: !fits(c) });
+    const allCards = [...CARD_P_LIST, ...CARD_S_LIST], okCards = allCards.filter(fits), otherCards = allCards.filter(c => !fits(c));
     const over = r.cards.length > capN || nP > capP;
     sh.innerHTML = `<style>${CSS}</style><div class="wrap${st.min ? ' min' : ''}"><div class="body">
       <div class="idrow">
@@ -73,12 +74,12 @@ function createPanel(raw0) {
         <div class="rt">
           <div class="top"><div class="ovr"><span class="big" style="font-size:28px;font-weight:800;font-style:italic;color:${valColor(ova)}">${hasTarget ? '<small>★</small>' : ''}${ova}</span>
               ${hasTarget ? `<small title="${esc(t('ovaTargetTip'))}">${t('ovaTarget')}</small><input type="number" data-act="target" min="54" max="99" value="${A.target}" ${st.auto ? '' : 'disabled'} style="width:46px">` : ''}</div>
-            <div class="gr">${GRADE_KEYS.map(k => `<div><span>${t(k)}</span>${gradeHTML(grades[k])}</div>`).join('')}</div></div>
+            <div class="gr">${GRADE_KEYS.map(k => `<div data-tip="gr:${k}"><span>${t(k)}</span>${gradeHTML(grades[k])}</div>`).join('')}</div></div>
           <div class="grid">${SKILL_ROWS.map(([l, k]) => skillRow(t(l), Math.round(r.o[k]), k, !!st.offsets[k])).join('')}</div>
           <div class="oth">${ex}</div><div class="hint">${esc(t('dragHint'))}</div>
         </div></div>
       <div class="cardsec"><h4>${t('cardsAll')} <span>${esc(t('cardsHint'))}</span>${st.cards ? `<button class="ib" data-act="cardsreset">${t('cardsRestore')}</button>` : ''}${over ? `<span class="warnc">${esc(t('capOver', r.cards.length, capN, capP))}</span>` : ''}</h4>
-        <div class="cards">${CARD_P_LIST.map(chip).join('')}</div><div class="cards" style="margin-top:3px">${CARD_S_LIST.map(chip).join('')}</div></div>
+        <div class="sub">${esc(t('availableIn', posName(r.pos)))}</div><div class="cards">${okCards.map(chip).join('')}</div>${otherCards.length ? `<div class="sub">${esc(t('otherCards'))}</div><div class="cards">${otherCards.map(chip).join('')}</div>` : ''}</div>
       <div class="ctl">
         ${A.target != null || cap.ca != null ? `<label><input type="checkbox" data-act="auto" ${st.auto ? 'checked' : ''}>${t('auto')}${raw0.ca != null ? ' (CA ' + raw0.ca + ' → ' + A.target + ')' : ''}</label>` : `<span>${t('noCA')}</span>`}
         ${!st.auto || A.target == null ? `<label>${t('factor')}<input type="range" min="${lo}" max="${hi}" data-act="g" value="${st.g}"><b>${st.g}</b></label>` : ''}
@@ -90,7 +91,7 @@ function createPanel(raw0) {
         <div class="psdln"><button class="ib" data-act="reset">${t('resetPsd')}</button></div>${notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</details>
       <div class="cred">${t('credits')}</div></div></div>`;
     const b = sh.querySelector('.body'); if (b) b.scrollTop = keepScroll;
-  }
+  };
 
   // ---- Arrastre / Dragging ----
   // ES Habilidades: la posición horizontal sobre la barra fija el valor (1–99) y se guarda como offset (valor − base).
@@ -170,6 +171,39 @@ function createPanel(raw0) {
     else return;
     recompute(); render();
   });
+
+  // ---- Tooltip al pasar el cursor / Hover tooltip ----
+  // ES Descripción de tarjetas, habilidades, valores, letras y posiciones (glosario ES/EN). EN Describes cards, abilities, values, grades and positions (ES/EN glossary).
+  const tipEl = document.createElement('div'); tipEl.className = 'tip'; tipEl.hidden = true;
+  const L = i => LANG === 'es' ? i[1] : i[0];
+  function tipHTML(spec) {
+    const [kind, key] = spec.split(':'), r = A.r, eff = effRaw();
+    if (kind === 'card') {
+      const info = CARD_INFO[key], full = [...CARD_P_LIST, ...CARD_S_LIST].find(c => c.startsWith(key)), lab = cardLabel(full);
+      const orig = r.suggested.includes(full) ? cardOrigin(full, r, eff).map(o => t('origin' + o[0].toUpperCase() + o.slice(1))).join(' · ') : '';
+      const where = info[2] ? t('tipPositions') + ': ' + info[2].map(p => posCode(p)).join(' ') : t('tipAnyPos');
+      const warn = cardFits(key, r.pos) ? '' : '<i class="warnc">' + esc(t('notAvailable', posName(r.pos))) + '</i>';
+      return '<b>' + key + ' ' + esc(lab.name) + '</b>' + esc(L(info)) + '<i>' + esc(where) + '</i>' + (orig ? '<i>★ ' + esc(t('suggestedBy', orig)) + '</i>' : '') + warn;
+    }
+    if (kind === 'sk') { const lbl = SKILL_ROWS.find(x => x[1] === key); return '<b>' + esc(t(lbl[0])) + '</b>' + esc(L(SKILL_INFO[key])); }
+    if (kind === 'ex') return '<b>' + esc(t({ aa: 'attAtt', da: 'defAtt', wfa: 'wfAcc', wff: 'wfFreq', form: 'form', inj: 'injury' }[key])) + '</b>' + esc(L(EXTRA_INFO[key]));
+    if (kind === 'gr') return '<b>' + esc(t(key)) + '</b>' + esc(L(GRADE_INFO[key]));
+    if (kind === 'pos') return '<b>' + esc(posName(key)) + ' (' + esc(posCode(key)) + ')</b>' + esc(t('ovaHere')) + ': ' + r.ovaSame[key];
+    return '';
+  }
+  function showTip(e) {
+    const el = !drag && e.target.closest && e.target.closest('[data-tip]');
+    if (!el) { tipEl.hidden = true; return; }
+    if (tipEl.dataset.k !== el.dataset.tip || tipEl.hidden) { tipEl.innerHTML = tipHTML(el.dataset.tip); tipEl.dataset.k = el.dataset.tip; }
+    tipEl.hidden = false;
+    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    tipEl.style.left = (e.clientX + 14 + w > innerWidth ? Math.max(4, e.clientX - w - 14) : e.clientX + 14) + 'px';
+    tipEl.style.top = (e.clientY + 16 + h > innerHeight ? Math.max(4, e.clientY - h - 12) : e.clientY + 16) + 'px';
+  }
+  sh.addEventListener('pointermove', showTip);
+  sh.addEventListener('pointerleave', () => { tipEl.hidden = true; });
+  const baseRender = render;
+  render = function () { baseRender(); tipEl.dataset.k = ''; sh.appendChild(tipEl); };
 
   render();
   return host;
