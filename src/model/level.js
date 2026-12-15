@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Ajuste de nivel por CA (caToPes) y métodos split/scale/uniform.
 // EN: CA level adjustment (caToPes) and split/scale/uniform methods.

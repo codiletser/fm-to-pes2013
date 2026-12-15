@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Lector → modelo FM del editor: huecos de atributos, altura/peso, pies, posiciones.
 // EN: Reader → editor FM model: attribute gaps, height/weight, feet, positions.

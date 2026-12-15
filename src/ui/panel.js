@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Panel compacto (Shadow DOM), sin encabezado ni pestañas. Todo lo que entra al PSD es editable;
 //     por defecto se usa todo lo propuesto por el script.

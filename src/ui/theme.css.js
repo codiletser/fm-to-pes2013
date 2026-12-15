@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: CSS propio y compacto, inspirado en PES 2013 (sin fuentes, logos ni gráficos de Konami).
 //     Colores muestreados de las capturas de docs/reference/.

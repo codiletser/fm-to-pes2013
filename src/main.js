@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Punto de entrada. Solo lee LA PÁGINA que el usuario tiene abierta; no hace peticiones a FMInside.
 // EN: Entry point. Only reads THE PAGE the user has open; makes no requests to FMInside.

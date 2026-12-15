@@ -2,7 +2,7 @@
   "name": "fm-to-pes2013",
   "version": "0.1.0",
   "description": "FMInside player -> PES 2013 PSD userscript (fan project)",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "codiletser",
   "private": true,
   "scripts": {

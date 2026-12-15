@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: `readPage` con un DOM mínimo que replica los selectores de FMInside (ver docs). Ida y vuelta con `analyze`.
 // EN: `readPage` against a minimal DOM replicating FMInside selectors (see docs). Round-trip through `analyze`.
 // NOTA / NOTE: no es una captura real de FMInside (sitio tras Cloudflare); se sustituirá por HTML real cuando se aporte.

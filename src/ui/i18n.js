@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Textos de la interfaz (ES por defecto, EN opcional) y nombres de posiciones/tarjetas.
 // EN: UI strings (ES default, EN optional) and position/card names.
@@ -39,7 +39,7 @@ const STR = {
     posHint: 'Clic: registrada · Mayús+clic: secundaria', dragHint: 'Arrastra cualquier valor para editarlo · doble clic: volver al propuesto',
     others: 'Otros', psdToggle: 'PSD', foot2: 'Pie', availableIn: 'Disponibles en %s', otherCards: 'Otras (no disponibles en esta posición)', tipPositions: 'Posiciones', tipAnyPos: 'Cualquier posición', notAvailable: 'No disponible en %s (puedes elegirla igualmente)', suggestedBy: 'sugerida: %s', nameL: 'Nombre', shirtL: 'Camiseta', natL: 'Nación', recapture: 'Reiniciar captura', recaptureTip: 'Vuelve a leer la ficha y descarta todas las ediciones',
     cardsAll: 'Tarjetas', cardsHint: 'clic = elegir · • = sugerida por el script', cardsRestore: 'Restaurar sugeridas', maxCards: 'Máximo del editor: %s tarjetas (quita una para añadir otra)', capOver: '%s tarjetas elegidas, tope sugerido %s (P: %s)', ovaTarget: 'OVA obj.', ovaTargetTip: 'OVA objetivo del autoajuste (por defecto CA→OVA); escribe otro valor para cambiarlo',
-    credits: 'Proyecto de fans, sin afiliación con Konami, Sports Interactive ni FMInside. Fórmulas del motor: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (uso con crédito). Ajuste de nivel, posición automática, tarjetas, topes y panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (MIT). Datos de calibración: PES Master, SoFIFA, FMInside.',
+    credits: 'Proyecto de fans, sin afiliación con Konami, Sports Interactive ni FMInside. Fórmulas del motor: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (uso con crédito). Ajuste de nivel, posición automática, tarjetas, topes y panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (Apache-2.0). Datos de calibración: PES Master, SoFIFA, FMInside.',
   },
   en: {
     title: 'FM → PES 2013', tab1: 'Player information', tab2: 'Skills', tab3: 'Skills', tab4: 'Position',
@@ -72,7 +72,7 @@ const STR = {
     posHint: 'Click: registered · Shift+click: secondary', dragHint: 'Drag any value to edit it · double-click: back to the proposed one',
     others: 'Other', psdToggle: 'PSD', foot2: 'Foot', availableIn: 'Available at %s', otherCards: 'Others (not available at this position)', tipPositions: 'Positions', tipAnyPos: 'Any position', notAvailable: 'Not available at %s (you can still choose it)', suggestedBy: 'suggested: %s', nameL: 'Name', shirtL: 'Shirt', natL: 'Nation', recapture: 'Reset capture', recaptureTip: 'Re-reads the page and discards every edit',
     cardsAll: 'Cards', cardsHint: 'click = choose · • = suggested by the script', cardsRestore: 'Restore suggested', maxCards: 'Editor maximum: %s cards (remove one to add another)', capOver: '%s cards chosen, suggested cap %s (P: %s)', ovaTarget: 'Target OVA', ovaTargetTip: 'Auto-fit target OVA (default CA→OVA); type another value to change it',
-    credits: 'Fan project, not affiliated with Konami, Sports Interactive or FMInside. Engine formulas: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (used with credit). Level adjustment, automatic position, cards, caps and panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (MIT). Calibration data: PES Master, SoFIFA, FMInside.',
+    credits: 'Fan project, not affiliated with Konami, Sports Interactive or FMInside. Engine formulas: <a href="https://pespatchs.com/2013/01/pes-2013-editor-2-0.html" target="_blank" rel="noopener">PES 2013 Editor v2.0 by W!Ld@</a> (used with credit). Level adjustment, automatic position, cards, caps and panel: <a href="https://github.com/codiletser/fm-to-pes2013" target="_blank" rel="noopener">codiletser</a> (Apache-2.0). Calibration data: PES Master, SoFIFA, FMInside.',
   },
 };
 // %s posicional / positional %s

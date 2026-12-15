@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Falla si dist/ no coincide con lo que genera `npm run build` (para CI).
 // EN: Fails if dist/ differs from what `npm run build` generates (for CI).
 'use strict';

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Niveles E–A (rvOf) y letras Técnica/Velocidad/Estado físico/Entereza.
 // EN: E–A levels (rvOf) and Technique/Speed/Physical/Mentality letters.

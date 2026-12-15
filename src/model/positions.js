@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Posición registrada y secundarias (candidatas, banderas, registro automático).
 // EN: Registered and secondary positions (candidates, flags, auto-registration).

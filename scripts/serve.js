@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Servidor local de desarrollo: /mock/<n> muestra una ficha simulada (test/fixtures/golden.json) con el bundle de dist/.
 // EN: Local dev server: /mock/<n> shows a mock player page (test/fixtures/golden.json) with the dist/ bundle.
 'use strict';

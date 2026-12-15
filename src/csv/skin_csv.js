@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: SIN EMPAQUETAR en v0.1: tono de piel y CSV (modo club, v0.2+).
 // EN: NOT BUNDLED in v0.1: skin tone and CSV (club mode, v0.2+).

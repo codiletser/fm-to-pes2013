@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Pruebas unitarias del redondeo, caToPes, topes de tarjetas, letras y nombre de camiseta.
 // EN: Unit tests for rounding, caToPes, card caps, grades and shirt name.
 'use strict';

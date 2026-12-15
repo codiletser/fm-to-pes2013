@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Lector de la ficha de jugador abierta en FMInside (solo la página del usuario).
 // EN: Reader for the FMInside player page the user has open (only that page).

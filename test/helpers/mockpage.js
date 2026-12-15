@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Página de jugador SIMULADA con los mismos selectores que lee `readPage` (no es una captura real de FMInside).
 // EN: MOCK player page using the same selectors `readPage` reads (NOT a real FMInside capture).
 'use strict';

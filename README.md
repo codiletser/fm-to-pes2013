@@ -2,7 +2,7 @@
 
 # FM → PES 2013 PSD (FMInside)
 
-![license MIT](https://img.shields.io/badge/license-MIT%20(own%20code)-blue) ![version](https://img.shields.io/badge/version-0.1.0-green) ![CI](https://github.com/codiletser/fm-to-pes2013/actions/workflows/ci.yml/badge.svg)
+![license Apache 2.0](https://img.shields.io/badge/license-Apache%202.0%20(own%20code)-blue) ![version](https://img.shields.io/badge/version-0.1.0-green) ![CI](https://github.com/codiletser/fm-to-pes2013/actions/workflows/ci.yml/badge.svg)
 
 **[English](#english) · [Español](#español)**
 
@@ -48,7 +48,7 @@ node scripts/serve.js   # mock FMInside pages at http://localhost:5173
 [Issues](https://github.com/codiletser/fm-to-pes2013/issues) · [Releases](https://github.com/codiletser/fm-to-pes2013/releases) · [CHANGELOG](CHANGELOG.md) · [CREDITS](CREDITS.md) · [NOTICE](NOTICE.md) · [PES 2013 Editor by W!Ld@](https://pespatchs.com/2013/01/pes-2013-editor-2-0.html) · [PES Master](https://www.pesmaster.com/) · [SoFIFA](https://sofifa.com/) · [FMInside](https://fminside.net/)
 
 ### Credits & license
-Engine formulas: *PES 2013 Editor v2.0* by **W!Ld@** (used with credit, **not** MIT). Own code: **MIT © 2026 codiletser**. See [CREDITS](CREDITS.md), [NOTICE](NOTICE.md), [LICENSE](LICENSE).
+Engine formulas: *PES 2013 Editor v2.0* by **W!Ld@** (used with credit, **not** Apache-2.0). Own code: **Apache-2.0 © 2026 codiletser**. See [CREDITS](CREDITS.md), [NOTICE](NOTICE.md), [LICENSE](LICENSE).
 
 ---
 
@@ -88,4 +88,4 @@ node scripts/serve.js   # fichas FMInside simuladas en http://localhost:5173
 ```
 
 ### Créditos y licencia
-Fórmulas del motor: *PES 2013 Editor v2.0* de **W!Ld@** (uso con crédito, **no** MIT). Código propio: **MIT © 2026 codiletser**. Ver [CREDITS](CREDITS.md), [NOTICE](NOTICE.md), [LICENSE](LICENSE).
+Fórmulas del motor: *PES 2013 Editor v2.0* de **W!Ld@** (uso con crédito, **no** Apache-2.0). Código propio: **Apache-2.0 © 2026 codiletser**. Ver [CREDITS](CREDITS.md), [NOTICE](NOTICE.md), [LICENSE](LICENSE).

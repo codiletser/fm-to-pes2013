@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Niveles de ataque/defensa, forma y tolerancia a lesiones.
 // EN: Attack/defence awareness, form and injury tolerance.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Tarjetas P/S: estilos del editor, tendencias FM, reglas por habilidades, topes.
 // EN: P/S cards: editor styles, FM tendencies, ability rules, caps.

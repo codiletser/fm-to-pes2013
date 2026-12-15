@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Orden de concatenación de src/. Todos los archivos comparten un único ámbito (sin módulos),
 //     así el motor queda idéntico al original y las referencias cruzadas (findFactor <-> computePlayer) siguen igual.
 // EN: Concatenation order of src/. All files share a single scope (no modules), so the engine stays

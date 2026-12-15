@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Salida PSD para pegar en el PES 2013 Editor.
 // EN: PSD output to paste into the PES 2013 Editor.

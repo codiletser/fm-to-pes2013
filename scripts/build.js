@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Concatena src/ -> dist/fm-to-pes2013.user.js con la cabecera de userscript. Sin dependencias.
 // EN: Concatenates src/ -> dist/fm-to-pes2013.user.js with the userscript header. No dependencies.
 'use strict';
@@ -18,7 +18,7 @@ function header(version) {
 // @version      ${version}
 // @description  ES: Convierte un jugador de FMInside a PSD de PES 2013 (copiar/pegar al editor). EN: Converts a FMInside player to a PES 2013 PSD (copy/paste into the editor).
 // @author       codiletser
-// @license      MIT (código propio / own code) — ver NOTICE para partes derivadas / see NOTICE for derived parts
+// @license      Apache-2.0 (código propio / own code) — ver NOTICE para partes derivadas / see NOTICE for derived parts
 // @icon         https://raw.githubusercontent.com/codiletser/fm-to-pes2013/main/assets/icon-64.png
 // @homepageURL  https://github.com/codiletser/fm-to-pes2013
 // @supportURL   https://github.com/codiletser/fm-to-pes2013/issues
@@ -32,7 +32,7 @@ function header(version) {
 
 /* Fan project / Proyecto de fans. No afiliado con Konami, Sports Interactive ni FMInside.
  * Fórmulas del motor: PES 2013 Editor v2.0 by W!Ld@ (https://pespatchs.com/2013/01/pes-2013-editor-2-0.html), uso con crédito.
- * Engine formulas: PES 2013 Editor v2.0 by W!Ld@, used with credit. Own code: MIT. See NOTICE.md. */
+ * Engine formulas: PES 2013 Editor v2.0 by W!Ld@, used with credit. Own code: Apache-2.0. See NOTICE.md. */
 `;
 }
 

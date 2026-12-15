@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Componentes del panel (devuelven HTML como texto): barra, letra, chapa, mini estadio, número arrastrable, tarjeta.
 // EN: Panel components (return HTML as text): bar, grade, tag, mini stadium, draggable number, card chip.

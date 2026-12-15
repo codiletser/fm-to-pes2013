@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Carga el núcleo (src/ sin DOM) en un único ámbito, igual que el bundle, y devuelve sus exports.
 // EN: Loads the core (DOM-free src/) in a single scope, like the bundle, and returns its exports.
 'use strict';

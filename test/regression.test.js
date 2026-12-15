@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Regresión: el PSD de src/ debe ser IDÉNTICO byte a byte al del script original (club-pes2013 v0.1.0).
 // EN: Regression: the PSD built from src/ must be byte-for-byte IDENTICAL to the original script's (club-pes2013 v0.1.0).
 'use strict';

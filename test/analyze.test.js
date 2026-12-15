@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // ES: Ediciones del panel (analyze): objetivo, offsets, post, tarjetas, camiseta; catálogo de tarjetas.
 // EN: Panel edits (analyze): target, offsets, post, cards, shirt; card catalogue.
 'use strict';

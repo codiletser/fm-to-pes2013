@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // © 2026 codiletser — https://github.com/codiletser/fm-to-pes2013
 // ES: Nombre de camiseta y gentilicio de nacionalidad (lista del editor).
 // EN: Shirt name and nationality label (editor list).

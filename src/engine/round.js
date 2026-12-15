@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-Wild-Editor-Derived
 // ES: Redondeo y suma escalonada del editor (C#).
 //     Derivado de la lógica de PES 2013 Editor v2.0 by W!Ld@ (https://pespatchs.com/2013/01/pes-2013-editor-2-0.html).
-//     NO está cubierto por la licencia MIT de este repositorio; todos los derechos de la fuente original
+//     NO está cubierto por la licencia Apache 2.0 de este repositorio; todos los derechos de la fuente original
 //     corresponden a su autor. Estado: uso con crédito. Ver NOTICE.md.
 // EN: Editor rounding and stepped-sum helpers (C#).
 //     Derived from the logic of PES 2013 Editor v2.0 by W!Ld@ (https://pespatchs.com/2013/01/pes-2013-editor-2-0.html).
-//     NOT covered by this repository's MIT license; all rights in the original source belong to its author.
+//     NOT covered by this repository's Apache 2.0 license; all rights in the original source belong to its author.
 //     Status: used with credit. See NOTICE.md.
 // Regla de oro / Golden rule: do NOT change results. Quirks of the original are intentional.
 
